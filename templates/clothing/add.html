@@ -1,0 +1,104 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#FEFEFE">
+    <title>Add clothing | Wearly</title>
+    <link rel="icon" href="{% static 'branding/logo.png' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/clothing.css' %}">
+    <script src="{% static 'js/clothing.js' %}" defer></script>
+<link rel="manifest" href="{% url 'manifest' %}"><link rel="apple-touch-icon" href="{% static 'branding/icon-192.png' %}"><script src="{% static 'js/pwa.js' %}" defer></script></head>
+<body>
+    {% include 'clothing/icons.html' %}
+    {% include 'clothing/navigation.html' with active='add' %}
+    <main class="shell" id="clothing-app" data-process="{% url 'process_clothing' %}" data-save="{% url 'save_clothing' %}" data-wardrobe="{% url 'wardrobe' %}">
+        <header class="topbar">
+            <button type="button" class="icon-button" id="back" aria-label="Go back"><svg><use href="#i-back"/></svg></button>
+            <h1 id="page-title">Add clothing</h1>
+            <span class="step-label" id="step-label">01 / 02</span>
+        </header>
+        <section id="capture-panel" class="capture-panel">
+            <div class="capture-heading"><h2>Capture your style.</h2><p>One piece at a time.</p></div>
+            <input id="gallery" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+            <input id="native-camera" type="file" accept="image/*" capture="environment" hidden>
+            <div class="camera-layout">
+                <div class="camera-frame" id="camera-frame">
+                    <video id="camera" autoplay playsinline muted hidden></video>
+                    <div class="camera-idle" id="camera-idle"><svg><use href="#i-camera"/></svg><button type="button" id="start-camera" class="soft-button">Open camera</button></div>
+                    <div class="camera-guide" id="camera-guide" hidden aria-hidden="true">
+                        <svg id="body-guide" viewBox="0 0 260 320" preserveAspectRatio="xMidYMid meet"><path d="M95 34 45 59 17 117 60 140 75 112 75 282 185 282 185 112 200 140 243 117 215 59 165 34Q130 79 95 34Z"/></svg>
+                        <svg id="legs-guide" viewBox="0 0 260 320" preserveAspectRatio="xMidYMid meet" hidden><path d="M67 25H193L225 290H153L130 120 107 290H35Z M67 62H193"/></svg>
+                    </div>
+                    <span class="camera-hint" id="camera-hint">Fit one garment inside the guide</span>
+                </div>
+                <div class="camera-modes" aria-label="Capture guide">
+                    <button type="button" data-guide="body" class="mode active" aria-pressed="true"><svg><use href="#i-shirt"/></svg>Body</button>
+                    <button type="button" data-guide="legs" class="mode" aria-pressed="false"><svg><use href="#i-legs"/></svg>Legs</button>
+                </div>
+                <div class="camera-controls">
+                    <button type="button" id="mobile-gallery" class="camera-tool" aria-label="Upload from gallery"><svg><use href="#i-image"/></svg><span>Gallery</span></button>
+                    <button type="button" id="shutter" class="shutter" aria-label="Take photo"><span><svg><use href="#i-camera"/></svg></span></button>
+                    <button type="button" id="flip" class="camera-tool" aria-label="Switch camera"><svg><use href="#i-flip"/></svg><span>Flip</span></button>
+                </div>
+            </div>
+            <div class="desktop-upload" id="drop-zone">
+                <div class="upload-art"><svg><use href="#i-shirt"/></svg><span class="art-sparkle"><svg><use href="#i-sparkles"/></svg></span></div>
+                <h2>Bring your wardrobe to life.</h2>
+                <p>Drop a photo of a single clothing item here, or select it from your device.</p>
+                <button type="button" id="desktop-gallery" class="primary"><svg><use href="#i-upload"/></svg>Choose photo</button>
+                <small>JPG, PNG or WebP · Up to 12 MB</small>
+            </div>
+            <p class="capture-note" id="capture-note">For the cleanest result, photograph a single item against a plain background.</p>
+        </section>
+        <section id="processing-panel" class="processing-panel" hidden aria-live="polite">
+            <div class="processing-art"><img id="processing-image" alt="Selected clothing"><div class="scan-line"></div></div>
+            <h2>Refining your piece</h2><p>Removing the background and identifying your clothing.</p>
+            <div class="loading-track"><span></span></div>
+            <button type="button" id="manual" class="text-button">Continue manually</button>
+        </section>
+        <section id="preview-panel" class="preview-panel" hidden>
+            <div class="preview-visual">
+                <div class="image-card"><img id="preview-image" alt="Clothing preview"></div>
+                <div class="image-switch" role="group" aria-label="Image version">
+                    <button type="button" id="processed-tab" aria-pressed="true">Processed</button>
+                    <button type="button" id="original-tab" aria-pressed="false">Original</button>
+                </div>
+                <button type="button" class="text-button" id="replace">Change photo</button>
+            </div>
+            <form id="details-form" class="details-form">
+                {% csrf_token %}
+                <div class="details-title"><label for="name" class="sr-only">Clothing name</label><input id="name" name="name" maxlength="120" required placeholder="Name your piece" aria-label="Clothing name"><svg><use href="#i-edit"/></svg></div>
+                <p class="detected-summary" id="detected-summary" aria-live="polite"></p>
+                <h2>Details</h2>
+                <div class="detail-grid">
+                    <label class="detail-card">Category<select id="category" name="category" required><option value="">Select category</option>{% for category in categories %}<option>{{ category }}</option>{% endfor %}</select><svg><use href="#i-edit"/></svg></label>
+                    <label class="detail-card">Brand<input id="brand" name="brand" list="brand-options" maxlength="100" placeholder="Add brand"><svg><use href="#i-edit"/></svg></label>
+                    <label class="detail-card">Size<input id="size" name="size" list="size-options" maxlength="40" placeholder="Select size"><svg><use href="#i-edit"/></svg></label>
+                    <div class="detail-card price-card"><label for="price">Price</label><div class="price-fields"><select name="currency" id="currency" aria-label="Currency">{% for code in currencies %}<option>{{ code }}</option>{% endfor %}</select><input id="price" name="purchase_price" type="number" min="0" max="9999999999.99" step="0.01" inputmode="decimal" placeholder="0.00"></div></div>
+                </div>
+                <details class="attributes" id="attributes">
+                    <summary>Clothing identification</summary>
+                    <div class="attribute-grid">
+                        <label>Type<select id="subcategory" name="subcategory" required><option value="">Select type</option></select></label>
+                        <label>Primary colour<select id="primary_color" name="primary_color" required><option value="">Select colour</option>{% for color in colors %}<option>{{ color }}</option>{% endfor %}</select></label>
+                        <label>Secondary colour<select id="secondary_color" name="secondary_color"><option value="">None</option>{% for color in colors %}<option>{{ color }}</option>{% endfor %}</select></label>
+                        <label>Style<select id="style" name="style"><option value="">Not set</option>{% for style in styles %}<option>{{ style }}</option>{% endfor %}</select></label>
+                        <label>Occasion<select id="occasion" name="occasion"><option value="">Not set</option>{% for occasion in occasions %}<option>{{ occasion }}</option>{% endfor %}</select></label>
+                    </div>
+                </details>
+                <datalist id="brand-options">{% for brand in brands %}<option value="{{ brand }}">{% endfor %}</datalist>
+                <datalist id="size-options"><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option><option>One size</option></datalist>
+                <p id="review-note" class="review-note" hidden>Review the suggested details before uploading.</p>
+                <button class="primary upload-button" id="save" type="submit">Upload</button>
+            </form>
+        </section>
+        <p id="error" class="error" role="alert" hidden></p>
+    </main>
+    {{ categories|json_script:'category-data' }}
+</body>
+</html>

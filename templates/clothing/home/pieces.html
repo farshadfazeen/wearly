@@ -1,0 +1,3 @@
+<div class="piece-track" tabindex="0" aria-label="Swipe to view clothing">
+    {% for item in pieces %}<a href="{% url 'wardrobe_detail' item.pk %}" class="home-piece"><div class="home-piece-image"><img src="{% url 'clothing_image' item.pk %}" alt="{{ item.name }}" loading="lazy">{% if item.favourite %}<span><svg><use href="#h-heart"/></svg></span>{% endif %}</div><strong>{{ item.name }}</strong><small>{{ item.subcategory|default:item.category }}</small></a>{% endfor %}
+</div>

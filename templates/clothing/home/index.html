@@ -1,0 +1,90 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#FEFEFE">
+    <title>Home | Wearly</title>
+    <link rel="icon" href="{% static 'branding/logo.png' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/clothing.css' %}">
+    <link rel="stylesheet" href="{% static 'css/profile.css' %}">
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+    <script src="{% static 'js/home.js' %}" defer></script>
+<link rel="manifest" href="{% url 'manifest' %}"><link rel="apple-touch-icon" href="{% static 'branding/icon-192.png' %}"><script src="{% static 'js/pwa.js' %}" defer></script></head>
+<body>
+    {% include 'clothing/icons.html' %}
+    <svg class="icon-library" width="0" height="0" aria-hidden="true"><defs>
+        <symbol id="h-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></symbol>
+        <symbol id="h-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h3m2 0h3m-8 3h3"/></symbol>
+        <symbol id="h-flame" viewBox="0 0 24 24"><path d="M12 2c1 5 6 6 7 12a7 7 0 1 1-14 0c0-3 2-5 4-7 0 3 2 4 3 4 1-3 1-6 0-9Z"/></symbol>
+        <symbol id="h-heart" viewBox="0 0 24 24"><path d="M20.8 5a5.6 5.6 0 0 0-8 0l-.8.8-.8-.8a5.6 5.6 0 1 0-8 8L12 21l8.8-8a5.6 5.6 0 0 0 0-8Z"/></symbol>
+        <symbol id="h-weather" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M9 1v2m-7 5h2m10-5-1 1M4 3l1 1m-2 9 2-1m10 0a4 4 0 0 0-8 1 4 4 0 0 0 0 8h11a4 4 0 0 0 0-8h-3Z"/></symbol>
+        <symbol id="h-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+        <symbol id="h-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    </defs></svg>
+    <main class="home-shell">
+        <header class="home-header">
+            <a href="{% url 'profile' %}" class="home-face" aria-label="Open profile">{% include 'clothing/profile/avatar.html' with portrait=True %}</a>
+            <div class="greeting"><p>{{ day|date:'l, j F' }}</p><h1>Hi, {% if character_profile.display_name %}{{ character_profile.display_name }}{% else %}Admin{% endif %}.</h1><span>What are we styling today?</span></div>
+            <a class="home-bell" href="#updates" aria-label="View wardrobe updates"><svg><use href="#h-bell"/></svg>{% if laundry_count or upcoming_count %}<i></i>{% endif %}</a>
+        </header>
+        {% if messages %}<div class="home-messages" role="status">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
+        <div class="home-columns">
+            <div class="home-main">
+                <section class="home-section hero-section">
+                    <div class="section-heading"><div><p class="home-kicker">YOUR DAILY STYLE</p><h2>Today's outfit</h2></div><a href="{% url 'outfit_calendar' %}?day={{ day|date:'Y-m-d' }}">Calendar <svg><use href="#h-next"/></svg></a></div>
+                    <div class="home-hero">
+                        <div class="hero-art"><div class="hero-word" aria-hidden="true">WEAR<br>SMART</div>{% include 'clothing/profile/avatar.html' with portrait=False %}</div>
+                        <div class="hero-copy"><span class="hero-tag"><svg><use href="#i-sparkles"/></svg>{% if today_plan %}Planned today{% elif character_outfit %}Current look{% else %}Your character{% endif %}</span>
+                            <h3>{% if character_outfit %}{{ character_outfit.name }}{% else %}Make it yours.{% endif %}</h3>
+                            <p>{% if today_plan %}{% if today_plan.worn %}Worn and logged in your calendar.{% else %}Your outfit is ready for today.{% endif %}{% elif character_outfit %}Your selected look. Plan it in your calendar.{% else %}Create a look from your own wardrobe.{% endif %}</p>
+                            {% if character_items %}<div class="hero-pieces">{% for item in character_items %}<a href="{% url 'wardrobe_detail' item.pk %}" title="{{ item.name }}"><img src="{% url 'clothing_image' item.pk %}" alt="{{ item.name }}"></a>{% endfor %}</div>{% endif %}
+                            <a class="home-primary" href="{% url 'outfit_stylist' %}"><svg><use href="#i-sparkles"/></svg>Style me</a>
+                            {% if today_plan and not today_plan.worn %}<form method="post" action="{% url 'outfit_plan_action' today_plan.pk %}">{% csrf_token %}<button name="action" value="worn" class="hero-secondary"><svg><use href="#h-check"/></svg>Mark as worn</button></form>{% endif %}
+                        </div>
+                    </div>
+                </section>
+                <section class="home-section" aria-label="Your wardrobe activity">
+                    <div class="stat-track" tabindex="0" aria-label="Swipe to view your statistics">
+                        <a href="{% url 'outfit_calendar' %}" class="stat-card accent-stat"><svg><use href="#h-flame"/></svg><span>Wear streak</span><strong>{{ streak }} <small>day{{ streak|pluralize }}</small></strong></a>
+                        <a href="{% url 'wardrobe' %}" class="stat-card"><svg><use href="#i-shirt"/></svg><span>Wardrobe</span><strong>{{ piece_count }} <small>pieces</small></strong></a>
+                        <a href="{% url 'outfits' %}" class="stat-card"><svg><use href="#i-layers"/></svg><span>Saved looks</span><strong>{{ outfit_count }}</strong></a>
+                        <a href="{% url 'outfit_calendar' %}" class="stat-card"><svg><use href="#h-check"/></svg><span>Worn this week</span><strong>{{ week_count }} <small>pieces</small></strong></a>
+                    </div>
+                </section>
+                <section class="home-section" id="suggested">
+                    <div class="section-heading"><div><p class="home-kicker">CURATED FOR YOU</p><h2>Suggested outfits</h2></div><a href="{% url 'outfit_stylist' %}">AI Stylist <svg><use href="#h-next"/></svg></a></div>
+                    <form method="post" action="{% url 'home_recommendations' %}" id="recommendation-form" class="recommendation-controls">{% csrf_token %}
+                        <label><span>Style</span><select name="style">{% for option in styles %}<option {% if option == style %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></label>
+                        <label><span>Weather preference</span><select name="weather">{% for option in weather_options %}<option {% if option == weather %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></label>
+                        <button type="submit" name="visual" value="1" class="home-primary"><svg><use href="#i-sparkles"/></svg>AI refresh</button>
+                    </form>
+                    <p id="recommendation-status" class="home-status" role="status" hidden></p>
+                    <div id="recommendation-results">{% include 'clothing/home/recommendations.html' %}</div>
+                </section>
+                <section class="home-section"><div class="section-heading"><div><p class="home-kicker">DISCOVER YOUR CLOSET</p><h2>For you</h2></div><a href="{% url 'wardrobe' %}">View all <svg><use href="#h-next"/></svg></a></div>
+                    {% if unworn %}<p class="section-note">Give these unworn pieces their first moment.</p>{% include 'clothing/home/pieces.html' with pieces=unworn %}{% elif favourites %}<p class="section-note">Style your favourite pieces in a new way.</p>{% include 'clothing/home/pieces.html' with pieces=favourites %}{% elif recent %}<p class="section-note">Rediscover the latest pieces in your wardrobe.</p>{% include 'clothing/home/pieces.html' with pieces=recent %}{% else %}<div class="home-empty"><svg><use href="#i-shirt"/></svg><h3>Your style starts here.</h3><p>Add a few pieces to unlock personal outfit suggestions.</p><a href="{% url 'add_clothing' %}" class="home-primary">Add clothing</a></div>{% endif %}
+                </section>
+            </div>
+            <aside class="home-side">
+                <section class="home-section quick-panel"><div class="section-heading"><h2>Quick actions</h2></div><div class="quick-grid">
+                    <a href="{% url 'add_clothing' %}"><span><svg><use href="#i-plus"/></svg></span>Add clothing</a>
+                    <a href="{% url 'outfits' %}"><span><svg><use href="#i-layers"/></svg></span>Create outfit</a>
+                    <a href="{% url 'outfit_calendar' %}"><span><svg><use href="#h-calendar"/></svg></span>Plan a look</a>
+                    <a href="{% url 'profile' %}?tab=favourites"><span><svg><use href="#h-heart"/></svg></span>Favourites</a>
+                </div></section>
+                <section class="home-section planner-panel"><div class="section-heading"><h2>Coming up</h2><a href="{% url 'outfit_calendar' %}">View calendar <svg><use href="#h-next"/></svg></a></div>
+                    {% for plan in upcoming %}<a class="plan-row" href="{% url 'outfit_calendar' %}?day={{ plan.date|date:'Y-m-d' }}"><span class="plan-date"><strong>{{ plan.date|date:'j' }}</strong>{{ plan.date|date:'M' }}</span><div><strong>{{ plan.outfit.name }}</strong><small>{{ plan.date|date:'l' }}</small></div><span class="plan-images">{% for item in plan.outfit.items.all|slice:':2' %}<img src="{% url 'clothing_image' item.pk %}" alt="" loading="lazy">{% endfor %}</span></a>{% empty %}<div class="quiet-empty"><svg><use href="#h-calendar"/></svg><p>No upcoming outfits yet.</p><a href="{% url 'outfit_calendar' %}">Plan your week</a></div>{% endfor %}
+                </section>
+                <section class="home-section" id="updates"><div class="section-heading"><h2>Wardrobe updates</h2></div><div class="update-list"><a href="{% url 'wardrobe' %}?state=laundry"><span class="update-icon"><svg><use href="#i-shirt"/></svg></span><div><strong>Laundry</strong><small>{% if laundry_count %}{{ laundry_count }} piece{{ laundry_count|pluralize }} waiting{% else %}All caught up{% endif %}</small></div><svg><use href="#h-next"/></svg></a><a href="{% url 'outfit_calendar' %}"><span class="update-icon"><svg><use href="#h-calendar"/></svg></span><div><strong>Upcoming plans</strong><small>{{ upcoming_count }} scheduled outfit{{ upcoming_count|pluralize }}</small></div><svg><use href="#h-next"/></svg></a></div></section>
+                {% if recent %}<section class="home-section recent-panel"><div class="section-heading"><h2>Recently added</h2><a href="{% url 'wardrobe' %}">Wardrobe <svg><use href="#h-next"/></svg></a></div>{% include 'clothing/home/pieces.html' with pieces=recent %}</section>{% endif %}
+            </aside>
+        </div>
+    </main>
+    {% include 'clothing/navigation.html' with active='home' %}
+</body>
+</html>

@@ -1,0 +1,7 @@
+-r requirements.txt
+rembg[cpu]>=2.0.65,<3
+open-clip-torch>=2.30,<4
+huggingface-hub>=0.28,<2
+opencv-python-headless>=4.10,<6
+scikit-learn>=1.6,<2
+pandas>=2.2,<4

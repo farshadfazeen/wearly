@@ -1,0 +1,52 @@
+{% extends 'clothing/wardrobe_base.html' %}
+{% block content %}
+<main class="wardrobe-shell">
+    <header class="wardrobe-header">
+        <div class="header-title"><h1>My Wardrobe</h1><p>{{ total }} piece{{ total|pluralize }} in your wardrobe</p></div>
+        <a class="primary desktop-add" href="{% url 'add_clothing' %}"><svg><use href="#i-plus"/></svg>Add clothing</a>
+    </header>
+    <div class="wardrobe-toolbar">
+        <form method="get" class="wardrobe-search" role="search" action="{% url 'wardrobe' %}">
+            {% for key, value in request.GET.items %}{% if key != 'q' %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endif %}{% endfor %}
+            <button aria-label="Search wardrobe"><svg><use href="#w-search"/></svg></button><input type="search" name="q" value="{{ q }}" placeholder="Search your wardrobe" aria-label="Search your wardrobe" maxlength="150">
+        </form>
+        <button class="circle-control filter-control {% if filtered %}selected{% endif %}" type="button" data-open="filter-dialog" aria-label="Filters"><svg><use href="#w-filter"/></svg></button>
+    </div>
+    <nav class="category-scroll" aria-label="Clothing categories">
+        {% for tab in tabs %}<a href="{% url 'wardrobe' %}{% if tab.query %}?{{ tab.query }}{% endif %}" class="category-chip {% if tab.active %}active{% endif %}" {% if tab.active %}aria-current="page"{% endif %}>{{ tab.label }}</a>{% endfor %}
+    </nav>
+    <div class="wardrobe-meta">
+        <p>{% if selected_collection %}{{ selected_collection.name }} · {% endif %}{{ items|length }} item{{ items|length|pluralize }}{% if filtered %} <a class="clear-link" href="{% url 'wardrobe' %}">Clear</a>{% endif %}</p>
+        <div class="view-switch" aria-label="Layout"><button type="button" data-layout="grid" aria-label="Grid view" aria-pressed="true"><svg><use href="#w-grid"/></svg></button><button type="button" data-layout="list" aria-label="List view" aria-pressed="false"><svg><use href="#w-list"/></svg></button></div>
+    </div>
+    {% if price_error %}<p class="error">{{ price_error }}</p>{% endif %}
+    <section class="wardrobe-grid" id="wardrobe-grid" aria-label="Clothing items">
+        {% for item in items %}
+        <article class="garment-card">
+            <div class="garment-photo">
+                <a href="{% url 'wardrobe_detail' item.id %}" class="garment-link" aria-label="View {{ item.name }}"><img loading="lazy" decoding="async" src="{% url 'clothing_image' item.id %}" alt="{{ item.name }}"></a>
+                <button type="button" class="card-heart {% if item.favourite %}checked{% endif %}" aria-label="Favourite {{ item.name }}" aria-pressed="{{ item.favourite|yesno:'true,false' }}" data-action="favourite" data-url="{% url 'wardrobe_action' item.id %}"><svg><use href="#w-heart"/></svg></button>
+                {% if item.in_laundry %}<span class="laundry-tag"><svg><use href="#w-laundry"/></svg> Laundry</span>{% endif %}
+            </div>
+            <div class="garment-info"><a href="{% url 'wardrobe_detail' item.id %}"><h2>{{ item.name }}</h2></a><p>{{ item.subcategory|default:item.category }}</p></div>
+            <button type="button" class="worn-control {% if item.worn_today %}checked{% endif %}" data-action="worn" data-url="{% url 'wardrobe_action' item.id %}" aria-pressed="{{ item.worn_today|yesno:'true,false' }}" {% if item.in_laundry and not item.worn_today %}disabled{% endif %}><svg><use href="#w-check"/></svg><span>{% if item.worn_today %}Worn today{% else %}Mark worn{% endif %}</span></button>
+        </article>
+        {% empty %}
+        <div class="wardrobe-empty"><div class="empty-icon"><svg><use href="#i-shirt"/></svg></div>{% if filtered %}<h2>No matching clothes</h2><p>Try another search or clear your filters.</p><a class="secondary-button" href="{% url 'wardrobe' %}">Clear filters</a>{% else %}<h2>Make it your own.</h2><p>Start with your favourite clothes and build your digital wardrobe.</p><a href="{% url 'add_clothing' %}" class="primary"><svg><use href="#i-plus"/></svg>Add your first item</a>{% endif %}</div>
+        {% endfor %}
+    </section>
+    <div class="wardrobe-collection-bar">
+        <button type="button" data-open="collection-dialog" class="collection-shortcut"><span class="collection-icon"><svg><use href="#w-folder"/></svg></span><span><strong>Collections</strong><small>{{ collections|length }} saved collection{{ collections|length|pluralize }}</small></span><svg class="forward-icon"><use href="#i-back"/></svg></button>
+        <a class="laundry-shortcut" href="{% url 'wardrobe' %}?state=laundry"><svg><use href="#w-laundry"/></svg><span>Laundry <strong>{{ laundry_count }}</strong></span></a>
+    </div>
+</main>
+{% include 'clothing/wardrobe_filter.html' %}
+<dialog id="collection-dialog" class="wardrobe-dialog" aria-labelledby="collection-heading">
+    <div class="dialog-header"><h2 id="collection-heading">Collections</h2><button type="button" class="circle-control" data-close aria-label="Close"><svg><use href="#w-close"/></svg></button></div>
+    <form class="collection-form" data-json-form action="{% url 'wardrobe_collections' %}" method="post">{% csrf_token %}<input type="hidden" name="action" value="create"><label>New collection<input name="name" required maxlength="80" placeholder="Weekend essentials"></label><button class="primary" type="submit"><svg><use href="#i-plus"/></svg>Create</button></form>
+    <div class="collection-list">
+        {% for group in collections %}<div class="collection-row"><a href="{% url 'wardrobe' %}?collection={{ group.pk }}"><svg><use href="#w-folder"/></svg><span><strong>{{ group.name }}</strong><small>{{ group.item_count }} items</small></span></a><button type="button" class="circle-control" data-rename="{{ group.pk }}" data-name="{{ group.name }}" data-url="{% url 'wardrobe_collections' %}" aria-label="Rename {{ group.name }}"><svg><use href="#i-edit"/></svg></button><button type="button" class="circle-control" data-delete-collection="{{ group.pk }}" data-url="{% url 'wardrobe_collections' %}" aria-label="Delete {{ group.name }}"><svg><use href="#w-trash"/></svg></button></div>{% empty %}<p class="muted">Create a collection to group your favourite pieces.</p>{% endfor %}
+    </div>
+    <form data-json-form id="rename-form" action="{% url 'wardrobe_collections' %}" method="post" class="collection-form" hidden>{% csrf_token %}<input type="hidden" name="action" value="rename"><input type="hidden" name="collection"><label>Collection name<input name="name" required maxlength="80"></label><button class="primary">Save</button></form>
+</dialog>
+{% endblock %}

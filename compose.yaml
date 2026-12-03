@@ -1,0 +1,16 @@
+services:
+  web:
+    build:
+      context: .
+      args:
+        WITH_AI: ${WITH_AI:-1}
+    env_file: .env
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////data/wearly.sqlite3}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - wearly_data:/data
+    restart: unless-stopped
+volumes:
+  wearly_data:

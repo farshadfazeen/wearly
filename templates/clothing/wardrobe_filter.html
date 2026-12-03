@@ -1,0 +1,19 @@
+<dialog id="filter-dialog" class="wardrobe-dialog" aria-labelledby="filter-heading">
+    <div class="dialog-header"><h2 id="filter-heading">Filters</h2><button type="button" class="circle-control" data-close aria-label="Close filters"><svg><use href="#w-close"/></svg></button></div>
+    <form method="get" action="{% url 'wardrobe' %}" class="filter-form">
+        <input type="hidden" name="q" value="{{ q }}">
+        <input type="hidden" name="collection" value="{{ collection }}">
+        <label>Category<select name="category" id="filter-category"><option value="">All categories</option>{% for key in categories %}<option value="{{ key }}" {% if category == key %}selected{% endif %}>{% if key == 'Dresses & One-pieces' %}Formal &amp; traditional{% else %}{{ key }}{% endif %}</option>{% endfor %}</select></label>
+        <label>Clothing type<select name="type" id="filter-type"><option value="">All types</option>{% for key, types in categories.items %}{% for kind in types %}<option data-category="{{ key }}" value="{{ kind }}" {% if subtype == kind %}selected{% endif %}>{{ kind }}</option>{% endfor %}{% endfor %}</select></label>
+        <label>Colour<select name="color"><option value="">Any colour</option>{% for value in colors %}<option {% if color == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
+        <label>Brand<select name="brand"><option value="">Any brand</option>{% for value in brands %}<option {% if brand == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
+        <label>Size<select name="size"><option value="">Any size</option>{% for value in sizes %}<option {% if size == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
+        <label>Material<select name="material"><option value="">Any material</option>{% for value in materials %}<option {% if material == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
+        <label>Availability<select name="state"><option value="">All items</option><option value="ready" {% if state == 'ready' %}selected{% endif %}>Ready to wear</option><option value="laundry" {% if state == 'laundry' %}selected{% endif %}>In laundry</option><option value="favourites" {% if state == 'favourites' %}selected{% endif %}>Favourites</option><option value="worn" {% if state == 'worn' %}selected{% endif %}>Worn today</option></select></label>
+        <label>Sort by<select name="sort"><option value="newest" {% if sort == 'newest' %}selected{% endif %}>Recently added</option><option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest first</option><option value="name" {% if sort == 'name' %}selected{% endif %}>Name A-Z</option><option value="most" {% if sort == 'most' %}selected{% endif %}>Most worn</option><option value="least" {% if sort == 'least' %}selected{% endif %}>Least worn</option></select></label>
+        <label class="full-field">Currency<select name="currency"><option value="">All currencies</option>{% for value in currencies %}<option {% if currency == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
+        <label>Minimum price<input type="number" name="min_price" min="0" max="9999999999.99" step="0.01" value="{{ low }}" placeholder="0"></label>
+        <label>Maximum price<input type="number" name="max_price" min="0" max="9999999999.99" step="0.01" value="{{ high }}" placeholder="Any"></label>
+        <div class="dialog-actions full-field"><a href="{% url 'wardrobe' %}" class="secondary-button">Reset all</a><button type="submit" class="primary">Apply filters</button></div>
+    </form>
+</dialog>

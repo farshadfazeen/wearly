@@ -1,0 +1,8 @@
+<nav class="app-nav" aria-label="Main navigation">
+    <a class="nav-brand" href="{% url 'home' %}">Wearly<span>.</span></a>
+    <a class="nav-item {% if active == 'home' %}active{% endif %}" href="{% url 'home' %}" {% if active == 'home' %}aria-current="page"{% endif %}><svg><use href="#i-home"/></svg><span>Home</span></a>
+    <a class="nav-item {% if active == 'wardrobe' %}active{% endif %}" href="{% url 'wardrobe' %}" {% if active == 'wardrobe' %}aria-current="page"{% endif %}><svg><use href="#i-shirt"/></svg><span>Wardrobe</span></a>
+    <a class="nav-item nav-add {% if active == 'add' %}active{% endif %}" href="{% url 'add_clothing' %}" aria-label="Add clothing" {% if active == 'add' %}aria-current="page"{% endif %}><span class="add-circle"><svg><use href="#i-plus"/></svg></span><span class="add-label">Add</span></a>
+    <a class="nav-item {% if active == 'outfits' %}active{% endif %}" href="{% url 'outfits' %}" {% if active == 'outfits' %}aria-current="page"{% endif %}><svg><use href="#i-layers"/></svg><span>Outfits</span></a>
+    <a class="nav-item {% if active == 'profile' %}active{% endif %}" href="{% url 'profile' %}" {% if active == 'profile' %}aria-current="page"{% endif %}><svg><use href="#i-user"/></svg><span>Profile</span></a>
+</nav>

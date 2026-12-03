@@ -1,0 +1,73 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#FEFEFE">
+    <title>Profile | Wearly</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/clothing.css' %}">
+    <link rel="stylesheet" href="{% static 'css/profile.css' %}">
+    <script src="{% static 'js/profile.js' %}" defer></script>
+<link rel="manifest" href="{% url 'manifest' %}"><link rel="apple-touch-icon" href="{% static 'branding/icon-192.png' %}"><script src="{% static 'js/pwa.js' %}" defer></script></head>
+<body>
+    {% include 'clothing/icons.html' %}
+    <svg class="icon-library" width="0" height="0" aria-hidden="true"><defs>
+        <symbol id="p-settings" viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2 2m8.8 8.8 2 2m0-12.8-2 2m-8.8 8.8-2 2"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+        <symbol id="p-heart" viewBox="0 0 24 24"><path d="M20.8 4.7a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.5a5.5 5.5 0 0 0 0-7.8Z"/></symbol>
+        <symbol id="p-folder" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
+        <symbol id="p-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    </defs></svg>
+    <main class="profile-shell">
+        <header class="profile-header"><a class="profile-round" href="{% url 'wardrobe' %}" aria-label="Back to wardrobe"><svg><use href="#i-back"/></svg></a><h1>My Profile</h1><a class="profile-round" href="{% url 'profile' %}?tab=settings" aria-label="Settings"><svg><use href="#p-settings"/></svg></a></header>
+        {% if messages %}<div class="profile-messages" role="status">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
+        <div class="profile-layout">
+            <section class="profile-identity">
+                <div class="character-wrap">
+                    {% include 'clothing/profile/character_fragment.html' %}
+                    <button type="button" class="character-edit" data-open="avatar-editor" aria-label="Customize character"><svg><use href="#i-plus"/></svg></button>
+                </div>
+                <div class="character-actions"><button type="button" class="soft-action" data-open="outfit-picker"><svg><use href="#i-shirt"/></svg>Apply outfit</button><a class="soft-action" href="{% url 'outfit_stylist' %}"><svg><use href="#i-sparkles"/></svg>AI Stylist</a></div>
+                <div class="identity-stats">
+                    <div><strong>{% if totals %}{{ totals.0.currency }} {{ totals.0.total|floatformat:0 }}{% else %}0{% endif %}</strong><small>Wardrobe value</small></div>
+                    <button type="button" class="face-thumb" data-open="avatar-editor" aria-label="Edit character">{% include 'clothing/profile/avatar.html' with portrait=True %}</button>
+                    <div><strong>{{ piece_count }}</strong><small>Pieces</small></div>
+                </div>
+                <div class="identity-text"><h2>{{ profile.display_name|default:'Your profile' }}</h2>{% if profile.username %}<p>@{{ profile.username }}</p>{% endif %}{% if profile.bio %}<p class="profile-bio">{{ profile.bio }}</p>{% endif %}</div>
+                <div class="identity-actions"><button type="button" class="profile-primary" data-open="details-editor"><svg><use href="#i-edit"/></svg>Edit profile</button><button type="button" class="profile-secondary" data-open="avatar-editor">Edit character</button></div>
+                <div class="profile-summary"><div><strong>{{ outfit_count }}</strong><span>Outfits</span></div><div><strong>{{ wear_count }}</strong><span>Wear records</span></div><div><strong>{{ collections|length }}</strong><span>Collections</span></div></div>
+            </section>
+            <section class="profile-content">
+                <nav class="profile-tabs" aria-label="Profile sections">
+                    <a href="?tab=pieces" {% if tab == 'pieces' %}aria-current="page"{% endif %}>Pieces</a>
+                    <a href="?tab=favourites" {% if tab == 'favourites' %}aria-current="page"{% endif %}>Favourites</a>
+                    <a href="?tab=collections" {% if tab == 'collections' %}aria-current="page"{% endif %}>Collections</a>
+                    <a href="?tab=settings" {% if tab == 'settings' %}aria-current="page"{% endif %}>Settings</a>
+                </nav>
+                {% if tab == 'pieces' %}
+                    <div class="section-heading"><h2>My pieces</h2><a href="{% url 'wardrobe' %}">View wardrobe</a></div>
+                    {% include 'clothing/profile/pieces.html' with items=pieces %}
+                {% elif tab == 'favourites' %}
+                    <div class="section-heading"><h2>Favourite clothes</h2><a href="{% url 'wardrobe' %}?state=favourites">View all</a></div>
+                    {% include 'clothing/profile/pieces.html' with items=favourite_items %}
+                    <div class="section-heading"><h2>Favourite outfits</h2><a href="{% url 'outfits' %}">View looks</a></div>
+                    <div class="collection-grid">{% for look in favourite_outfits %}<article class="collection-card"><a href="{% url 'outfits' %}?edit={{ look.pk }}"><div class="collection-preview">{% for item in look.items.all|slice:':4' %}<img src="{% url 'clothing_image' item.pk %}" alt="{{ item.name }}" loading="lazy">{% empty %}<svg><use href="#i-layers"/></svg>{% endfor %}</div><h3>{{ look.name }}</h3></a><form method="post" action="{% url 'profile_action' %}">{% csrf_token %}<input type="hidden" name="action" value="apply"><input type="hidden" name="outfit" value="{{ look.pk }}"><button class="profile-secondary full">Apply outfit</button></form></article>{% empty %}<p class="profile-empty">Save outfits with the heart button in Looks.</p>{% endfor %}</div>
+                {% elif tab == 'collections' %}
+                    <div class="section-heading"><h2>Your collections</h2><button type="button" class="text-button" data-open="collection-editor"><svg><use href="#i-plus"/></svg>Create</button></div>
+                    <div class="collection-grid">{% for group in collections %}<article class="collection-card"><a href="{% url 'wardrobe' %}?collection={{ group.pk }}"><div class="collection-preview">{% for item in group.items.all|slice:':4' %}<img src="{% url 'clothing_image' item.pk %}" alt="{{ item.name }}" loading="lazy">{% empty %}<svg><use href="#p-folder"/></svg>{% endfor %}</div><h3>{{ group.name }}</h3><p>{{ group.items.all|length }} pieces</p></a><button type="button" class="profile-secondary full" data-manage-collection="{{ group.pk }}" data-collection-name="{{ group.name }}">Manage</button></article>{% empty %}<p class="profile-empty">Create collections for your favourite looks and everyday essentials.</p>{% endfor %}</div>
+                {% else %}
+                    <div class="section-heading"><h2>Settings</h2></div>
+                    <div class="settings-card"><h3>Personal preferences</h3><form method="post" action="{% url 'profile_action' %}">{% csrf_token %}<input type="hidden" name="action" value="settings"><label class="profile-field">Preferred display currency<select name="currency">{% for value in currencies %}<option value="{{ value }}" {% if profile.currency == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></label><p class="setting-note">Your wardrobe value is displayed by original currency, without conversion.</p><button class="profile-primary full">Save preferences</button></form>{% for total in totals %}<div class="currency-row"><span>{{ total.currency }}</span><strong>{{ total.total|floatformat:2 }}</strong></div>{% endfor %}</div>
+                    <div class="settings-card"><h3>Character</h3><button type="button" class="settings-row" data-open="avatar-editor">Customize appearance <span>›</span></button><form method="post" action="{% url 'profile_action' %}" data-confirm="Reset your character appearance?"><input type="hidden" name="action" value="reset_avatar">{% csrf_token %}<button class="settings-row">Reset character <span>›</span></button></form><form method="post" action="{% url 'profile_action' %}">{% csrf_token %}<input type="hidden" name="action" value="clear_outfit"><button class="settings-row">Remove applied outfit <span>›</span></button></form></div>
+                    <div class="settings-card"><h3>Privacy &amp; data</h3><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="settings-row">Log out</button></form><p class="setting-note">Your profile and wardrobe are private to your account. Local demo data stays in this browser.</p><a class="settings-row" href="{% url 'profile_export' %}">Export profile and wardrobe records <span>›</span></a><p class="setting-note">Export includes clothing details, outfits, collections and calendar records, without photos.</p></div>
+                {% endif %}
+            </section>
+        </div>
+    </main>
+    {% include 'clothing/profile/dialogs.html' %}
+    {% include 'clothing/navigation.html' with active='profile' %}
+</body>
+</html>

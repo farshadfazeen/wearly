@@ -1,0 +1,9 @@
+.venv
+.git
+.env
+.local-secret
+*.sqlite3*
+staticfiles
+media
+__pycache__
+*.zip

@@ -1,0 +1,15 @@
+{% extends 'clothing/wardrobe_base.html' %}
+{% block title %}Edit clothing{% endblock %}
+{% block content %}
+<main class="wardrobe-shell detail-shell">
+    <header class="detail-top"><a href="{% url 'wardrobe_detail' item.id %}" class="circle-control" aria-label="Back"><svg><use href="#i-back"/></svg></a><h1>Edit clothing</h1><span></span></header>
+    <div class="detail-layout">
+        <div class="detail-image"><img src="{% url 'clothing_image' item.id %}" alt="{{ item.name }}"></div>
+        <form method="post" class="edit-form">{% csrf_token %}{{ form.non_field_errors }}
+            {% for field in form %}<div class="edit-field {% if field.name == 'name' or field.name == 'notes' %}full-field{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}
+            <div class="dialog-actions full-field"><a class="secondary-button" href="{% url 'wardrobe_detail' item.id %}">Cancel</a><button type="submit" class="primary">Save changes</button></div>
+        </form>
+    </div>
+    {{ catalog|json_script:'edit-catalog' }}
+</main>
+{% endblock %}

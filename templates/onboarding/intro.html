@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#FEFEFE">
+    <title>Wearly | Welcome</title>
+    <link rel="icon" href="{% static 'branding/logo.png' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/onboarding.css' %}">
+    <script src="{% static 'js/onboarding.js' %}" defer></script>
+<link rel="manifest" href="{% url 'manifest' %}"><link rel="apple-touch-icon" href="{% static 'branding/icon-192.png' %}"><script src="{% static 'js/pwa.js' %}" defer></script></head>
+<body>
+<main class="onboarding">
+    <section class="screen introduction" data-step="0" aria-labelledby="intro-title">
+        <div class="topline"><div class="progress" aria-label="Step 1 of 3"><span class="active"></span><span></span><span></span></div></div>
+        <header class="intro-copy">
+            <h1 id="intro-title" tabindex="-1">Your wardrobe,<br>reimagined.</h1>
+            <p>Capture your clothes, organize your wardrobe and discover endless possibilities with what you already own.</p>
+        </header>
+        <div class="artwork">
+            <div class="smoke" aria-hidden="true"></div>
+            {% if wardrobe_art %}<img src="{% static wardrobe_art %}" alt="An organized wardrobe with clothing and accessories" fetchpriority="high">{% endif %}
+        </div>
+        <footer class="actions"><button class="primary" type="button" data-next>Continue</button></footer>
+    </section>
+    <section class="screen introduction" data-step="1" aria-labelledby="stylist-title" hidden>
+        <div class="topline"><button class="back" type="button" data-back aria-label="Previous screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><div class="progress" aria-label="Step 2 of 3"><span class="active"></span><span class="active"></span><span></span></div></div>
+        <header class="intro-copy">
+            <h1 id="stylist-title" tabindex="-1">Great style<br>starts with you.</h1>
+            <p>Discover smart outfit combinations tailored to your wardrobe, personal style and every occasion.</p>
+        </header>
+        <div class="artwork">
+            <div class="smoke" aria-hidden="true"></div>
+            {% if stylist_art %}<img src="{% static stylist_art %}" alt="Two people showcasing everyday fashion" decoding="async">{% endif %}
+        </div>
+        <footer class="actions"><button class="primary" type="button" data-next>Continue</button></footer>
+    </section>
+    <section class="screen preferences" data-step="2" aria-labelledby="style-title" hidden>
+        {% if poster_art %}<img class="poster" src="{% static poster_art %}" alt="" decoding="async">{% endif %}
+        <div class="topline"><button class="back" type="button" data-back aria-label="Previous screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><div class="progress" aria-label="Step 3 of 3"><span class="active"></span><span class="active"></span><span class="active"></span></div></div>
+        <header class="style-copy"><h1 id="style-title" tabindex="-1">What's your style?</h1><p>Choose the looks you love.</p></header>
+        <fieldset class="style-grid">
+            <legend class="sr-only">Select one or more styles</legend>
+            <label class="style-option"><input type="checkbox" value="casual"><span class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3-6 4 3 5 3-2v11h8V10l3 2 3-5-6-4a4 4 0 0 1-8 0Z"/></svg><span>Casual</span></span></label>
+            <label class="style-option"><input type="checkbox" value="minimalist"><span class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16H6zM9 4v16m6-16v16"/></svg><span>Minimalist</span></span></label>
+            <label class="style-option"><input type="checkbox" value="streetwear"><span class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7a4 4 0 0 1 8 0l5 4-2 10h-4v-3H9v3H5L3 11l5-4Zm0 0 4 4 4-4M10 12v3m4-3v3"/></svg><span>Streetwear</span></span></label>
+            <label class="style-option"><input type="checkbox" value="smart-casual"><span class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3-5 4 2 14h14l2-14-5-4-4 6-4-6Zm4 6v12M8 3l4 6-5 2m9-8-4 6 5 2"/></svg><span>Smart Casual</span></span></label>
+            <label class="style-option"><input type="checkbox" value="formal"><span class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 3 3 3 3-3-1 5 3 11-5 3-5-3 3-11-1-5Zm1 5h4"/></svg><span>Formal</span></span></label>
+            <label class="style-option"><input type="checkbox" value="sportswear"><span class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 6 2 3 6 8 3 2 4H3l-1-4 1-11Zm7 5 3-1m0 4 3-1M3 17h17"/></svg><span>Sportswear</span></span></label>
+        </fieldset>
+        <footer class="actions style-actions">
+            <button class="primary" type="button" id="finish">Get Started</button>
+            <button class="skip" type="button" id="skip">Skip for now</button>
+            <p class="status" id="status" role="status" hidden></p>
+        </footer>
+    </section>
+</main>
+</body>
+</html>

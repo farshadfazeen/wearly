@@ -1,0 +1,90 @@
+import base64
+import secrets
+
+from django.core import signing
+from django.http import HttpResponse, JsonResponse
+from django.shortcuts import get_object_or_404, render
+from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.http import require_GET, require_POST
+
+from .ai import OCCASIONS, STYLES, analyze
+from .catalog import BRANDS, CATEGORIES, COLORS
+from .forms import ClothingForm
+from .imaging import decode_image, encode_image
+from .models import ClothingItem
+
+COOKIE = 'wearly_draft_owner'
+SALT = 'wearly.clothing.owner.v1'
+
+
+def owner_key(request):
+    if getattr(request, 'user', None) is not None and request.user.is_authenticated:
+        return f'user:{request.user.pk}'
+    try:
+        return signing.loads(request.COOKIES.get(COOKIE, ''), salt=SALT, max_age=60 * 60 * 24 * 365)
+    except signing.BadSignature:
+        return None
+
+
+@require_GET
+@ensure_csrf_cookie
+def add_view(request):
+    response = render(request, 'clothing/add.html', {'categories': CATEGORIES, 'colors': COLORS, 'brands': BRANDS, 'styles': STYLES, 'occasions': OCCASIONS, 'currencies': ['LKR', 'USD', 'GBP', 'EUR', 'INR', 'AUD', 'CAD']})
+    if not owner_key(request):
+        response.set_cookie(COOKIE, signing.dumps(secrets.token_urlsafe(32), salt=SALT), max_age=60 * 60 * 24 * 365, httponly=True, secure=request.is_secure(), samesite='Lax')
+    response['Cache-Control'] = 'no-store'
+    return response
+
+
+@require_POST
+def process_view(request):
+    if not owner_key(request):
+        return JsonResponse({'error': 'Refresh the page and try again.'}, status=403)
+    try:
+        image = decode_image(request.FILES.get('image'))
+    except ValueError as exc:
+        return JsonResponse({'error': str(exc)}, status=400)
+    guide = request.POST.get('guide', '')
+    output, details, status = analyze(image, guide if guide in ('body', 'legs') else '')
+    return JsonResponse({'image': base64.b64encode(encode_image(output)).decode('ascii'), 'details': details, 'status': status})
+
+
+@require_POST
+def save_view(request):
+    owner = owner_key(request)
+    if not owner:
+        return JsonResponse({'error': 'Refresh the page and try again.'}, status=403)
+    form = ClothingForm(request.POST)
+    if not form.is_valid():
+        return JsonResponse({'errors': form.errors.get_json_data()}, status=400)
+    try:
+        image = decode_image(request.FILES.get('image'))
+    except ValueError as exc:
+        return JsonResponse({'error': str(exc)}, status=400)
+    item = form.save(commit=False)
+    item.owner_key = owner
+    item.image = encode_image(image)
+    item.save()
+    return JsonResponse({'id': str(item.id), 'name': item.name}, status=201)
+
+
+@require_GET
+def wardrobe_view(request):
+    owner = owner_key(request)
+    items = ClothingItem.objects.filter(owner_key=owner).defer('image') if owner else ClothingItem.objects.none()
+    response = render(request, 'clothing/saved.html', {'items': items})
+    response['Cache-Control'] = 'no-store'
+    return response
+
+
+@require_GET
+def image_view(request, item_id):
+    owner = owner_key(request)
+    if not owner:
+        from django.http import Http404
+        raise Http404
+    item = get_object_or_404(ClothingItem, id=item_id, owner_key=owner)
+    response = HttpResponse(bytes(item.image), content_type='image/png')
+    response['Cache-Control'] = 'private, no-store'
+    response['X-Content-Type-Options'] = 'nosniff'
+    return response

@@ -1,0 +1,54 @@
+<svg class="character-art" xmlns="http://www.w3.org/2000/svg" viewBox="{% if portrait %}55 8 150 170{% else %}0 0 260 414{% endif %}" role="img" aria-label="Your illustrated character" style="--skin:{{ avatar.skin }};--hair:{{ avatar.hair }};--eyes:{{ avatar.eyes }};--top:{{ avatar.top }};--bottom:{{ avatar.bottom }};--shoe:{{ avatar.shoes }};--outer:{{ avatar.outer }};--bag:{{ avatar.bag }};--hat:{{ avatar.hat }};--watch:{{ avatar.watch }}" data-face="{{ character_profile.face }}" data-hair="{{ character_profile.hair_style }}" data-beard="{{ character_profile.beard }}" data-glasses="{{ character_profile.glasses }}" data-eye-shape="{{ character_profile.eye_shape }}" data-mouth="{{ character_profile.mouth }}" data-headphones="{{ character_profile.headphones }}">
+    <ellipse cx="130" cy="398" rx="80" ry="9" fill="#101010" opacity=".09"/>
+    <g stroke="none">
+        <g class="hair-shape long" fill="var(--hair)"><path d="M78 53Q85 15 130 18t52 35l13 120q-65 22-130 0Z"/></g>
+        <g class="hair-shape bun" fill="var(--hair)"><circle cx="130" cy="20" r="22"/><circle cx="130" cy="20" r="16" stroke="#fff" stroke-opacity=".12" stroke-width="2"/></g>
+        <g class="hair-shape locs" stroke="var(--hair)" stroke-width="12" stroke-linecap="round" fill="none"><path d="M80 52q-18 42-8 88m21-99q-20 63-9 113m95-102q18 42 8 88m-21-99q20 63 9 113"/></g>
+        <path d="M85 239h90l-3 54-11 91h-29l-3-75-5 75H95l-11-91Z" fill="var(--bottom)"/>
+        <path d="M130 267v38m-42-52 17 5m67-5-17 5" stroke="#000" opacity=".2" stroke-width="2" fill="none"/>
+        {% if avatar.shorts %}<path d="M91 307h35l-2 75H98Zm43 0h35l-9 75h-26Z" fill="var(--skin)"/>{% endif %}
+        <path d="M95 373h30l1 17q-5 8-48 6-12-2-4-12Zm39 0h29l22 11q8 9-6 12-42 2-46-6Z" fill="var(--shoe)" stroke="#222" stroke-opacity=".15" stroke-width="1.4"/>
+        <path d="M77 392h48m10 0h49" stroke="#fff" stroke-opacity=".6" stroke-width="3"/>
+        <path d="M75 165q-13 5-19 27l-10 65q-2 13 10 15 10 2 13-11l15-58Zm110 0q13 5 19 27l10 65q2 13-10 15-10 2-13-11l-15-58Z" fill="var(--skin)"/>
+        <path d="M110 127h40v40l-20 15-20-15Z" fill="var(--skin)"/>
+        <path d="M110 140q20 16 40 0v10q-20 11-40 0Z" fill="#472719" opacity=".16"/>
+        <path d="M108 151q22 25 44 0l28 9q14 4 19 22l9 25-31 9-6-17 6 64q-47 12-94 0l6-64-6 17-31-9 9-25q5-18 19-22Z" fill="var(--top)"/>
+        {% if avatar.long_sleeves %}<path d="M77 174 59 254l-19-4 17-69q5-14 20-7Zm106 0 18 80 19-4-17-69q-5-14-20-7Z" fill="{% if avatar.has_outer %}var(--outer){% else %}var(--top){% endif %}"/>{% endif %}
+        {% if avatar.hoodie %}<path d="M110 150q-22 3-17 20l37 17 37-17q5-17-17-20l-20 18Z" fill="var(--top)" stroke="#111" stroke-opacity=".2"/><path d="M122 181v28m16-28v28" stroke="#fff" stroke-width="2" opacity=".7"/>{% endif %}
+        {% if avatar.collar %}<path d="m109 150 21 20-14 13-15-27m50-6-21 20 14 13 15-27" fill="var(--top)" stroke="#000" stroke-opacity=".27"/><path d="M130 173v86" stroke="#000" opacity=".2"/>{% endif %}
+        {% if avatar.has_outer %}<path d="M108 153 84 163l-5 94 39 9-1-79Zm44 0 24 10 5 94-39 9 1-79Z" fill="var(--outer)"/><path d="m108 153 12 33-15 13-14-27m61-19-12 33 15 13 14-27" stroke="#fff" opacity=".24" stroke-width="2" fill="none"/>{% endif %}
+        {% if avatar.has_bag %}<path d="M168 161 204 260" stroke="var(--bag)" stroke-width="7" fill="none"/><rect x="175" y="228" width="46" height="62" rx="11" fill="var(--bag)"/><path d="M179 244h38" stroke="#fff" stroke-opacity=".3"/>{% endif %}
+        {% if avatar.has_watch %}<path d="m44 250 22 6-2 10-22-6Z" fill="var(--watch)"/><circle cx="54" cy="257" r="8" fill="#e9e9e9" stroke="var(--watch)" stroke-width="3"/>{% endif %}
+        <ellipse cx="79" cy="101" rx="11" ry="16" fill="var(--skin)"/><ellipse cx="181" cy="101" rx="11" ry="16" fill="var(--skin)"/>
+        <path class="face-shape oval" d="M79 77Q79 25 130 25t51 52v32q-2 40-51 54-49-14-51-54Z" fill="var(--skin)"/>
+        <path class="face-shape round" d="M76 83q0-55 54-55t54 55v25q0 51-54 51t-54-51Z" fill="var(--skin)"/>
+        <path class="face-shape square" d="M78 76q0-48 52-48t52 48v40q-3 26-22 37h-60q-19-11-22-37Z" fill="var(--skin)"/>
+        <path d="M85 111q4 31 23 40l-13-30Z" fill="#fff" opacity=".14"/>
+        <g class="hair-shape waves" fill="var(--hair)"><path d="M78 98Q63 66 77 44q2-22 26-24 20-15 41-4 35 0 43 28 10 26-6 54l-7-31q-18 2-28-19-16 21-42 16l-20 5Z"/><path d="M82 49q22-21 43-17m-25 21q26-9 37-23m10 7q15 14 31 16" fill="none" stroke="#fff" stroke-width="3" stroke-opacity=".16"/></g>
+        <path class="hair-shape short" d="M77 93q-15-52 17-69 36-21 71 3 28 17 17 66l-9-30q-42 5-68-13-9 17-19 18Z" fill="var(--hair)"/>
+        <g class="hair-shape curly" fill="var(--hair)"><path d="M78 97q-17-30 0-51 8-27 52-27 45 0 55 27 15 22-3 51l-9-32H87Z"/><circle cx="86" cy="40" r="21"/><circle cx="112" cy="27" r="22"/><circle cx="143" cy="25" r="22"/><circle cx="169" cy="39" r="22"/><circle cx="129" cy="50" r="19"/></g>
+        <path class="hair-shape buzz" d="M79 77q0-52 51-52t51 52l-7-16-88 0Z" fill="var(--hair)"/>
+        <path class="hair-shape long" d="M78 110Q57 41 99 24q42-21 78 12 26 26 5 74l-8-46q-28-1-49-20-17 21-40 23Z" fill="var(--hair)"/>
+        <path class="hair-shape bun" d="M78 95Q61 40 98 25q32-14 64 0 34 17 20 70l-10-33q-23 1-42-19-20 18-42 19Z" fill="var(--hair)"/>
+        <g class="hair-shape locs" fill="none" stroke="var(--hair)" stroke-width="13" stroke-linecap="round"><path d="M81 68Q73 29 108 24m-11 48q-3-43 28-50m-10 48q-1-45 27-46m-10 39q15-38 34-25m-17 27q25-29 31 10m-15-13q21 6 16 29"/></g>
+        {% if avatar.has_hat %}<path d="M76 63q0-52 54-52t54 52Z" fill="var(--hat)"/><path d="M76 61q54-11 108 0 20 7 12 15H78Z" fill="var(--hat)" stroke="#000" stroke-opacity=".2"/>{% endif %}
+        <path d="M94 83q9-7 20-3m32 0q11-4 20 3" stroke="var(--hair)" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <g class="eye-shape natural">
+        <path d="M93 96q10-9 22 0-11 12-22 0Zm52 0q11-9 22 0-10 12-22 0Z" fill="#fff"/>
+        <circle cx="105" cy="96" r="5.2" fill="var(--eyes)"/><circle cx="155" cy="96" r="5.2" fill="var(--eyes)"/><circle cx="106" cy="94" r="1.5" fill="#fff"/><circle cx="156" cy="94" r="1.5" fill="#fff"/>
+        </g>
+        <g class="eye-shape round"><ellipse cx="105" cy="96" rx="12" ry="9" fill="#fff"/><ellipse cx="155" cy="96" rx="12" ry="9" fill="#fff"/><circle cx="105" cy="96" r="6" fill="var(--eyes)"/><circle cx="155" cy="96" r="6" fill="var(--eyes)"/><circle cx="107" cy="94" r="2" fill="#fff"/><circle cx="157" cy="94" r="2" fill="#fff"/></g>
+        <g class="eye-shape narrow"><path d="M93 96q11-5 22 0-11 7-22 0Zm50 0q11-5 22 0-11 7-22 0Z" fill="#fff"/><circle cx="105" cy="96" r="3.5" fill="var(--eyes)"/><circle cx="155" cy="96" r="3.5" fill="var(--eyes)"/></g>
+        <path d="M130 98q-5 14-4 18 4 3 9 0" fill="none" stroke="#6a3928" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/>
+        <path class="beard-shape stubble" d="M81 111q11 22 49 33 36-12 49-33l-3 25q-16 23-46 27-31-5-46-27Z" fill="var(--hair)" opacity=".26"/>
+        <path class="beard-shape full" d="M81 108q12 26 34 25 15-9 30 0 22 1 34-25l-1 22q-12 27-48 35-36-8-48-35Z" fill="var(--hair)" opacity=".93"/>
+        <path class="mouth-shape smile" d="M117 131q13 8 26 0" fill="none" stroke="#743e34" stroke-width="2.5" stroke-linecap="round"/>
+        <path class="mouth-shape grin" d="M116 128q14 4 28 0-14 22-28 0Z" fill="#fff" stroke="#743e34" stroke-width="2"/>
+        <path class="mouth-shape calm" d="M119 132h22" fill="none" stroke="#743e34" stroke-width="2.5" stroke-linecap="round"/>
+        <path class="mouth-shape smirk" d="M118 134q15 5 25-8" fill="none" stroke="#743e34" stroke-width="2.5" stroke-linecap="round"/>
+        <g class="glasses-shape round" fill="none" stroke="#403b39" stroke-width="3"><circle cx="105" cy="98" r="18"/><circle cx="155" cy="98" r="18"/><path d="M123 97q7-6 14 0M87 94l-9-4m95 4 9-4"/></g>
+        <g class="glasses-shape square" fill="none" stroke="#333" stroke-width="3"><rect x="86" y="84" width="38" height="27" rx="7"/><rect x="136" y="84" width="38" height="27" rx="7"/><path d="M124 95h12m-50-3-8-2m96 2 8-2"/></g>
+        <g class="glasses-shape sunglasses{% if avatar.outfit_sunglasses %} outfit-glasses{% endif %}" fill="#22252b" stroke="#333" stroke-width="2"><rect x="85" y="84" width="39" height="26" rx="8"/><rect x="136" y="84" width="39" height="26" rx="8"/><path d="M124 95h12m-51-3-8-2m98 2 8-2"/><path d="m90 89 18 0m33 0h18" stroke="#fff" opacity=".24"/></g>
+        <g class="headphone-shape" stroke-linecap="round"><path d="M85 149q0 35 45 35t45-35" fill="none" stroke="#34343b" stroke-width="8"/><rect x="77" y="140" width="23" height="37" rx="10" fill="#d9dbe0" stroke="#55565d" stroke-width="2" transform="rotate(-15 89 158)"/><rect x="160" y="140" width="23" height="37" rx="10" fill="#d9dbe0" stroke="#55565d" stroke-width="2" transform="rotate(15 171 158)"/></g>
+    </g>
+</svg>
