@@ -1,4 +1,4 @@
-"""Outfit creation, planning and character selection for a private wardrobe."""
+"""Outfit creation, and planning for a private wardrobe."""
 import calendar
 import secrets
 from datetime import date, timedelta
@@ -14,7 +14,7 @@ from django.urls import reverse
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 
-from .models import CharacterSelection, ClothingItem, Outfit, OutfitPlan, WearEvent
+from .models import ClothingItem, Outfit, OutfitPlan, WearEvent
 from .stylist import OCCASIONS, STYLES, WEATHER, generate
 from .views import COOKIE, SALT, owner_key
 from .wardrobe_views import today
@@ -64,11 +64,9 @@ def looks(request):
     current = None
     if request.GET.get('edit', '').isdigit():
         current = get_object_or_404(saved, pk=request.GET['edit'])
-    active = CharacterSelection.objects.filter(owner_key=key).first() if key else None
     return page(request, 'looks.html', {
         'tab': 'looks', 'garments': garments(key), 'saved': saved,
         'current': current, 'chosen': list(current.items.values_list('pk', flat=True)) if current else [],
-        'character_id': active.outfit_id if active else None,
         'occasions': OCCASIONS, 'styles': STYLES, 'weather_options': WEATHER,
     })
 
@@ -97,8 +95,6 @@ def save_outfit(request):
         outfit.weather = clean_choice(request.POST.get('weather'), WEATHER)
         outfit.save()
         outfit.items.set(selected)
-        if request.POST.get('apply') == '1':
-            CharacterSelection.objects.update_or_create(owner_key=key, defaults={'outfit': outfit})
     messages.success(request, 'Outfit saved.')
     return redirect('outfits')
 
@@ -113,12 +109,6 @@ def outfit_action(request, outfit_id):
         messages.success(request, 'Outfit deleted.')
     elif action == 'favourite':
         Outfit.objects.filter(pk=outfit.pk).update(favourite=not outfit.favourite)
-    elif action == 'apply':
-        if not outfit.items.exists():
-            messages.error(request, 'Add clothing to this outfit first.')
-        else:
-            CharacterSelection.objects.update_or_create(owner_key=key, defaults={'outfit': outfit})
-            messages.success(request, 'Outfit selected for your character.')
     elif action == 'schedule':
         day = parse_day(request.POST.get('date'))
         if not day:
@@ -224,16 +214,3 @@ def stylist(request):
         'styles': STYLES, 'weather_options': WEATHER, 'occasion': occasion, 'style': style, 'weather': weather,
         'anchor': anchor, 'results': results, 'generated': generated, 'visual_used': visual_used, 'error': error})
 
-
-@require_GET
-def character_view(request):
-    key = owner_key(request)
-    selection = CharacterSelection.objects.filter(owner_key=key, outfit__owner_key=key).select_related('outfit').first() if key else None
-    payload = {'outfit': None}
-    if selection:
-        payload['outfit'] = {'id': selection.outfit_id, 'name': selection.outfit.name, 'items': [
-            {'id': str(item.pk), 'name': item.name, 'category': item.category, 'image': reverse('clothing_image', args=[item.pk])}
-            for item in garments(key).filter(outfits=selection.outfit)]}
-    response = JsonResponse(payload)
-    response['Cache-Control'] = 'private, no-store'
-    return response

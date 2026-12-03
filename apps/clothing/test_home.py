@@ -52,8 +52,8 @@ class HomeTests(TestCase):
         self.client.post(reverse('home_save_look'), payload)
         outfit = Outfit.objects.get(owner_key='home-owner')
         self.assertEqual(OutfitPlan.objects.filter(outfit=outfit, date=today()).count(), 1)
-        self.assertEqual(CharacterSelection.objects.get(owner_key='home-owner').outfit, outfit)
-        self.assertEqual(self.client.get(reverse('home')).context['character_outfit'], outfit)
+        self.assertFalse(CharacterSelection.objects.filter(owner_key='home-owner').exists())
+        self.assertEqual(self.client.get(reverse('home')).context['today_plan'].outfit, outfit)
 
     def test_foreign_or_laundry_items_rejected(self):
         self.sign_in()

@@ -4,15 +4,15 @@ import secrets
 
 from django.contrib import messages
 from django.core import signing
-from django.db.models import Count, Prefetch, Sum
+from django.db.models import Prefetch, Sum
 from django.http import JsonResponse
-from django.shortcuts import get_object_or_404, redirect, render
+from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
 
-from .character import CHOICES, EYES, HAIR, SKINS, character_context, today_character_context
-from .models import CharacterSelection, ClothingItem, Collection, Outfit, OutfitPlan, PersonalProfile, WearEvent
+from .character import CHOICES, EYES, HAIR, SKINS, character_context
+from .models import ClothingItem, Collection, Outfit, OutfitPlan, PersonalProfile, WearEvent
 from .views import COOKIE, SALT, owner_key
 
 CURRENCIES = ('LKR', 'USD', 'GBP', 'EUR', 'INR', 'AUD', 'CAD')
@@ -81,18 +81,6 @@ def profile_action(request):
             messages.error(request, 'Choose valid character options.')
             return destination()
         PersonalProfile.objects.update_or_create(owner_key=key, defaults=values)
-    elif action == 'apply':
-        outfit_id = request.POST.get('outfit', '')
-        if not outfit_id.isdigit() or len(outfit_id) > 18:
-            messages.error(request, 'Choose a saved outfit.')
-            return destination()
-        outfit = get_object_or_404(saved_outfits(key), pk=outfit_id)
-        if not garments(key).filter(outfits=outfit).exists():
-            messages.error(request, 'Add clothes to this outfit first.')
-            return destination()
-        CharacterSelection.objects.update_or_create(owner_key=key, defaults={'outfit': outfit})
-    elif action == 'clear_outfit':
-        CharacterSelection.objects.filter(owner_key=key).delete()
     elif action == 'settings':
         currency = request.POST.get('currency')
         if currency not in CURRENCIES:
@@ -127,4 +115,4 @@ def profile_export(request):
 
 @require_GET
 def today_character(request):
-    return private(render(request, 'clothing/profile/character_fragment.html', today_character_context(owner_key(request))))
+    return private(render(request, 'clothing/profile/character_fragment.html'(owner_key(request))))

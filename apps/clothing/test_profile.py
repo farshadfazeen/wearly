@@ -5,7 +5,7 @@ from django.core import signing
 from django.test import Client, TestCase
 from django.urls import reverse
 
-from .character import CHOICES, character_context, today_character_context
+from .character import CHOICES, character_context
 from .models import CharacterSelection, ClothingItem, Outfit, OutfitPlan, PersonalProfile
 from .views import COOKIE, SALT
 from .wardrobe_views import today
@@ -48,16 +48,17 @@ class ProfileTests(TestCase):
         self.assertContains(self.client.get(reverse('profile')), 'data-mouth="smirk"')
         self.assertEqual(self.client.get(reverse('profile_export')).json()['profile']['headphones'], 'on')
 
-    def test_apply_and_reuse_character(self):
-        self.client.post(reverse('profile_action'), {'action': 'apply', 'outfit': self.look.pk})
-        self.assertEqual(CharacterSelection.objects.get(owner_key=self.key).outfit, self.look)
-        self.assertEqual(character_context(self.key)['avatar']['top'], '#2864be')
-        self.assertEqual(self.client.post(reverse('profile_action'), {'action': 'apply', 'outfit': self.other.pk}).status_code, 404)
-
-    def test_today_prefers_calendar(self):
+    def test_character_is_independent_of_saved_outfits(self):
+        before = character_context(self.key)['avatar']
+        CharacterSelection.objects.create(owner_key=self.key, outfit=self.look)
         OutfitPlan.objects.create(outfit=self.look, date=today())
-        self.assertEqual(today_character_context(self.key)['character_outfit'], self.look)
-        self.assertContains(self.client.get(reverse('today_character')), 'My look')
+        self.assertEqual(character_context(self.key)['avatar'], before)
+        self.assertNotContains(self.client.get(reverse('today_character')), 'My look')
+
+    def test_removed_apply_action(self):
+        response = self.client.post(reverse('profile_action'), {'action': 'apply', 'outfit': self.look.pk})
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(CharacterSelection.objects.filter(owner_key=self.key).exists())
 
     def test_private_export(self):
         data = self.client.get(reverse('profile_export')).json()

@@ -11,8 +11,8 @@ from django.shortcuts import redirect, render
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
 
-from .character import today_character_context
-from .models import CharacterSelection, ClothingItem, Outfit, OutfitPlan, WearEvent
+from .character import character_context
+from .models import ClothingItem, Outfit, OutfitPlan, WearEvent
 from .stylist import STYLES, WEATHER, generate
 from .views import COOKIE, SALT, owner_key
 from .wardrobe_views import today
@@ -60,16 +60,16 @@ def home_view(request):
     plans = OutfitPlan.objects.filter(outfit__owner_key=key).select_related('outfit') if key else OutfitPlan.objects.none()
     wears = WearEvent.objects.filter(item__owner_key=key, date__lte=day) if key else WearEvent.objects.none()
     dates = wears.order_by().values_list('date', flat=True).distinct()
-    avatar = today_character_context(key)
-    selected = avatar['character_outfit']
-    plan = plans.filter(date=day, outfit=selected).first() if selected else None
+    avatar = character_context(key)
+    plan = plans.filter(date=day).order_by('pk').first()
+    today_pieces = items.filter(outfits=plan.outfit) if plan else items.none()
     style, weather = preferences(request, request.GET)
     recent = items[:8]
     unworn = items.filter(in_laundry=False, wear_events__isnull=True).distinct()[:6]
     favourites = items.filter(favourite=True, in_laundry=False)[:6]
     upcoming = plans.filter(date__gt=day).prefetch_related(Prefetch('outfit__items', queryset=items))[:5]
     response = render(request, 'clothing/home/index.html', {
-        **avatar, **suggestions(key, style, weather), 'day': day, 'today_plan': plan,
+        **avatar, **suggestions(key, style, weather), 'day': day, 'today_plan': plan, 'today_pieces': today_pieces,
         'piece_count': items.count(), 'outfit_count': outfits.count(), 'laundry_count': items.filter(in_laundry=True).count(),
         'week_count': wears.filter(date__gte=day-timedelta(days=6)).values('item_id').distinct().count(),
         'streak': daily_streak(dates, day), 'recent': recent, 'unworn': unworn, 'favourites': favourites,
@@ -100,7 +100,7 @@ def home_save_look(request):
     except (ValueError, TypeError):
         ids = set()
     action = request.POST.get('action')
-    if not key or not 1 <= len(ids) <= 12 or action not in ('save', 'apply', 'today'):
+    if not key or not 1 <= len(ids) <= 12 or action not in ('save', 'today'):
         messages.error(request, 'Choose a valid outfit.')
         return redirect('home')
     with transaction.atomic():
@@ -112,10 +112,8 @@ def home_save_look(request):
         if not outfit:
             outfit = Outfit.objects.create(owner_key=key, name=f'{style} look', style=style, occasion='Everyday', weather=weather)
             outfit.items.set(pieces)
-        if action in ('apply', 'today'):
-            CharacterSelection.objects.update_or_create(owner_key=key, defaults={'outfit': outfit})
         if action == 'today':
             # Preserve all existing scheduled looks and wear history.
             OutfitPlan.objects.get_or_create(outfit=outfit, date=today())
-    messages.success(request, {'save': 'Outfit saved.', 'apply': 'Outfit saved and applied.', 'today': 'Outfit added to today’s calendar.'}[action])
+    messages.success(request, {'save': 'Outfit saved.', 'today': 'Outfit added to today’s calendar.'}[action])
     return redirect('home')

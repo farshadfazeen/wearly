@@ -28,7 +28,7 @@
     </defs></svg>
     <main class="home-shell">
         <header class="home-header">
-            <a href="{% url 'profile' %}" class="home-face" aria-label="Open profile">{% include 'clothing/profile/avatar.html' with portrait=True %}</a>
+            <a href="{% url 'profile' %}" class="home-face" aria-label="Open profile">{% include 'clothing/profile/avatar.html' with portrait=True avatar_id='home-face' %}</a>
             <div class="greeting"><p>{{ day|date:'l, j F' }}</p><h1>Hi, {% if character_profile.display_name %}{{ character_profile.display_name }}{% else %}Admin{% endif %}.</h1><span>What are we styling today?</span></div>
             <a class="home-bell" href="#updates" aria-label="View wardrobe updates"><svg><use href="#h-bell"/></svg>{% if laundry_count or upcoming_count %}<i></i>{% endif %}</a>
         </header>
@@ -38,11 +38,16 @@
                 <section class="home-section hero-section">
                     <div class="section-heading"><div><p class="home-kicker">YOUR DAILY STYLE</p><h2>Today's outfit</h2></div><a href="{% url 'outfit_calendar' %}?day={{ day|date:'Y-m-d' }}">Calendar <svg><use href="#h-next"/></svg></a></div>
                     <div class="home-hero">
-                        <div class="hero-art"><div class="hero-word" aria-hidden="true">WEAR<br>SMART</div>{% include 'clothing/profile/avatar.html' with portrait=False %}</div>
-                        <div class="hero-copy"><span class="hero-tag"><svg><use href="#i-sparkles"/></svg>{% if today_plan %}Planned today{% elif character_outfit %}Current look{% else %}Your character{% endif %}</span>
-                            <h3>{% if character_outfit %}{{ character_outfit.name }}{% else %}Make it yours.{% endif %}</h3>
-                            <p>{% if today_plan %}{% if today_plan.worn %}Worn and logged in your calendar.{% else %}Your outfit is ready for today.{% endif %}{% elif character_outfit %}Your selected look. Plan it in your calendar.{% else %}Create a look from your own wardrobe.{% endif %}</p>
-                            {% if character_items %}<div class="hero-pieces">{% for item in character_items %}<a href="{% url 'wardrobe_detail' item.pk %}" title="{{ item.name }}"><img src="{% url 'clothing_image' item.pk %}" alt="{{ item.name }}"></a>{% endfor %}</div>{% endif %}
+                        <div class="hero-art daily-look-art">
+                            {% for item in today_pieces|slice:':4' %}
+                                <a href="{% url 'wardrobe_detail' item.pk %}" title="{{ item.name }}"><img src="{% url 'clothing_image' item.pk %}" alt="{{ item.name }}"></a>
+                            {% empty %}
+                                <div class="daily-look-empty"><svg><use href="#i-shirt"/></svg></div>
+                            {% endfor %}
+                        </div>
+                        <div class="hero-copy"><span class="hero-tag"><svg><use href="#i-sparkles"/></svg>{% if today_plan %}Planned today{% else %}Daily style{% endif %}</span>
+                            <h3>{% if today_plan %}{{ today_plan.outfit.name }}{% else %}Find your look.{% endif %}</h3>
+                            <p>{% if today_plan %}{% if today_plan.worn %}Worn and logged in your calendar.{% else %}Your outfit is ready for today.{% endif %}{% else %}Create a look from your own wardrobe.{% endif %}</p>
                             <a class="home-primary" href="{% url 'outfit_stylist' %}"><svg><use href="#i-sparkles"/></svg>Style me</a>
                             {% if today_plan and not today_plan.worn %}<form method="post" action="{% url 'outfit_plan_action' today_plan.pk %}">{% csrf_token %}<button name="action" value="worn" class="hero-secondary"><svg><use href="#h-check"/></svg>Mark as worn</button></form>{% endif %}
                         </div>

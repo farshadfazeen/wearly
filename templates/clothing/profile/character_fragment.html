@@ -1,6 +1,9 @@
 <div class="character-stage">
-    <div class="stage-word" aria-hidden="true">WEARLY<br>STUDIO</div>
-    {% include 'clothing/profile/avatar.html' %}
-    <div class="stage-caption"><strong>{% if character_outfit %}{{ character_outfit.name }}{% else %}Your character{% endif %}</strong><span>Illustrated outfit preview</span></div>
+    <div class="stage-copy">
+        <span class="stage-kicker">WEARLY STUDIO</span>
+        <strong>Make it yours.</strong>
+        <p>A little more you.</p>
+    </div>
+    <span class="stage-orbit" aria-hidden="true"></span>
+    {% include 'clothing/profile/avatar.html' with avatar_id='profile-card' %}
 </div>
-{% if character_items %}<div class="applied-pieces" aria-label="Pieces in this outfit">{% for item in character_items %}<a href="{% url 'wardrobe_detail' item.pk %}" title="{{ item.name }}"><img src="{% url 'clothing_image' item.pk %}" alt="{{ item.name }}" loading="lazy"></a>{% endfor %}</div>{% endif %}

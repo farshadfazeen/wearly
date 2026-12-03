@@ -37,7 +37,6 @@ urlpatterns = [
     path("outfits/save/", outfit_views.save_outfit, name="outfit_save"),
     path("outfits/<int:outfit_id>/action/", outfit_views.outfit_action, name="outfit_action"),
     path("outfits/plan/<int:plan_id>/action/", outfit_views.plan_action, name="outfit_plan_action"),
-    path("outfits/character/", outfit_views.character_view, name="outfit_character"),
     path("profile/", profile_views.profile_view, name="profile"),
     path("profile/action/", profile_views.profile_action, name="profile_action"),
     path("profile/export/", profile_views.profile_export, name="profile_export"),

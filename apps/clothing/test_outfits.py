@@ -35,15 +35,14 @@ class OutfitTests(TestCase):
             self.assertEqual(self.client.get(reverse(route)).status_code, 200)
         self.assertNotContains(self.client.get(reverse('outfits')), self.foreign.name)
 
-    def test_save_edit_favourite_and_apply(self):
+    def test_save_edit_and_favourite(self):
         self.assertEqual(self.save().status_code, 302)
         outfit = Outfit.objects.get(owner_key='outfit-owner')
         self.assertEqual(outfit.items.count(), 2)
-        self.save(outfit_id=outfit.pk, name='New name', apply='1')
+        self.save(outfit_id=outfit.pk, name='New name')
         outfit.refresh_from_db()
         self.assertEqual(outfit.name, 'New name')
-        self.assertEqual(CharacterSelection.objects.get(owner_key='outfit-owner').outfit, outfit)
-        self.assertEqual(self.client.get(reverse('outfit_character')).json()['outfit']['name'], 'New name')
+        self.assertFalse(CharacterSelection.objects.filter(owner_key='outfit-owner').exists())
         self.client.post(reverse('outfit_action', args=[outfit.pk]), {'action': 'favourite'})
         outfit.refresh_from_db()
         self.assertTrue(outfit.favourite)

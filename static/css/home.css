@@ -89,3 +89,11 @@
 @media (max-width:350px) { .home-shell { padding-left:11px; padding-right:11px; } .hero-copy { padding-right:9px; } .hero-copy h3 { font-size:18px; } .section-heading a { font-size:10px; } .home-face { width:47px; height:47px; flex-basis:47px; } }
 @media (hover:hover) { .home-primary:hover { background:#d84006; transform:translateY(-1px); } .quick-grid a:hover span,.home-bell:hover,.look-save:hover { background:#ffe8dc; } .home-piece:hover .home-piece-image,.stat-card:hover,.plan-row:hover,.update-list a:hover { background:#eee8e4; } .section-heading a:hover { text-decoration:underline; } }
 @media (prefers-reduced-motion:reduce) { .home-primary,.quick-grid a span { transition:none; } }
+
+/* Today's look displays real wardrobe images. */
+.daily-look-art { grid-template-columns:repeat(2,minmax(0,1fr)); align-content:center; gap:6px; padding:14px; }
+.daily-look-art a { display:grid; place-items:center; aspect-ratio:1; background:#ffffffb5; border-radius:13px; padding:6px; overflow:hidden; }
+.daily-look-art a:only-child { grid-column:1/-1; }
+.daily-look-art img { width:100%; height:100%; object-fit:contain; }
+.daily-look-empty { grid-column:1/-1; width:100%; aspect-ratio:1; max-width:140px; display:grid; place-items:center; border-radius:50%; background:#ffffff8c; color:#f24a08; }
+.daily-look-empty svg { width:55%; height:55%; }
