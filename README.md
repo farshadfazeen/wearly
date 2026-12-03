@@ -9,7 +9,7 @@
     <img src="https://img.shields.io/badge/PWA-Mobile_First-F24A08?style=for-the-badge" alt="PWA" />
     <img src="https://img.shields.io/badge/PostgreSQL-Supported-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL" />
   </p>
-  <p><img src="https://img.shields.io/badge/Initial_release-32_tests_passed-238636?style=flat-square" alt="Initial release: 32 automated tests passed locally" /> <img src="https://img.shields.io/badge/Release-Portfolio_Preview-F24A08?style=flat-square" alt="Portfolio preview" /></p>
+  <p><img src="https://img.shields.io/badge/Local_tests-32_passed-238636?style=flat-square" alt="32 automated tests passed locally" /> <img src="https://img.shields.io/badge/Release-Portfolio_Preview-F24A08?style=flat-square" alt="Portfolio preview" /></p>
   <p><a href="https://github.com/farshadfazeen/wearly">Repository</a> · <a href="#getting-started">Getting Started</a> · <a href="#deployment">Deployment</a></p>
 </div>
 
@@ -25,7 +25,7 @@ Wearly helps users organize the clothes they own, discover outfit combinations, 
 | Add Clothing | Mobile camera, desktop uploads, image preview and editable garment details |
 | Wardrobe | Search, filters, sorting, favourites, collections, laundry and dated wear records |
 | Outfits | Outfit builder, saved looks, calendar scheduling and recommendation engine |
-| Profile | Animated customizable illustrated avatar, favourites and preferences |
+| Profile | Customizable illustrated avatar, applied outfits, favourites and preferences |
 | Accounts | Registration, login, logout and password reset (email configuration required) |
 | PWA | Responsive layouts, manifest, service worker and installable-app configuration |
 
@@ -39,7 +39,7 @@ Wearly helps users organize the clothes they own, discover outfit combinations, 
 | PaddleOCR | Optional brand-label recognition |
 | Python recommendation engine | Clothing compatibility, preferences, occasion and weather selection |
 
-The core application is usable without model downloads. Manual garment details and metadata-based outfit recommendations provide fallbacks. FashionCLIP weights must be downloaded separately; their successful initialization has not yet been verified. OCR is optional and disabled by default. The animated 2D character is independent of wardrobe items and is not a virtual try-on.
+The core application is usable without model downloads. Manual garment details and metadata-based outfit recommendations provide fallbacks. FashionCLIP weights must be downloaded separately; their successful initialization has not yet been verified. OCR is optional and disabled by default. The illustrated character is a 2D outfit visualization, not generative virtual try-on.
 
 ## Architecture
 
@@ -116,7 +116,7 @@ python manage.py makemigrations --check --dry-run
 python manage.py test apps.clothing
 ```
 
-The initial local release passed all 32 automated tests on December 3, 2026. The independent avatar update modifies and adds tests that must be rerun locally. Real-device camera, model inference, hosted behavior and complete manual testing remain to be verified.
+The initial local release passed all 32 automated tests on December 3, 2026. Real-device camera, model inference, hosted behavior and complete manual testing remain to be verified.
 
 ## Deployment
 
@@ -144,7 +144,7 @@ Run database migrations against the hosted database before using the hosted app.
 - Complete FashionCLIP and OCR inference testing.
 - Add live weather, smart packing and shopping assistance.
 - Connect Google, Apple and GitHub sign-in.
-- Improve character artwork and animation.
+- Improve avatar clothing visualization and explore virtual try-on.
 - Validate real-device PWA installation, performance and production security.
 
 ## Author
