@@ -96,11 +96,16 @@ def profile_action(request):
             return destination()
         PersonalProfile.objects.update_or_create(owner_key=key, defaults={'display_name': name, 'username': username, 'bio': bio})
     elif action == 'avatar':
+        wants_json = request.headers.get('Accept') == 'application/json'  # wearly-v4-json
         values = {field: request.POST.get(field) for field in CHOICES}
         if any(value not in CHOICES[field] for field, value in values.items()):
+            if wants_json:
+                return JsonResponse({'error': 'Choose valid character options.'}, status=400)
             messages.error(request, 'Choose valid character options.')
             return destination()
         PersonalProfile.objects.update_or_create(owner_key=key, defaults=values)
+        if wants_json:
+            return private(JsonResponse({'saved': True}))
     elif action == 'settings':
         currency = request.POST.get('currency')
         if currency not in CURRENCIES:

@@ -1,0 +1,90 @@
+/* Scoped, additive layout improvements. */
+.profile-identity .character-wrap{position:relative;isolation:isolate}
+.profile-identity .character-wrap .face-thumb{position:absolute;top:12px;left:12px;width:58px;height:58px;z-index:4;border-radius:50%;background:#fff;box-shadow:0 4px 14px #0002}
+.profile-identity .character-wrap .character-edit{top:12px;right:12px;bottom:auto;left:auto;z-index:4;width:42px;height:42px;min-height:42px;padding:0;border-radius:50%}
+.profile-identity .character-edit span{display:none}
+.profile-identity .identity-stats{grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0 5px}
+.profile-identity .identity-text{margin:4px 0 10px}
+.profile-identity .profile-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 4px;margin-top:10px;padding:12px 5px}
+.profile-identity .profile-summary span{font-size:10px;overflow-wrap:anywhere}
+.profile-content{scroll-margin-top:max(14px,env(safe-area-inset-top))}
+.profile-content .section-heading .text-button{margin-left:auto;flex:none}
+.wearly-3d-card{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:24px;z-index:1;visibility:hidden;background:transparent}
+.wearly-3d-card[data-ready=true]{visibility:visible}
+.wearly-studio-dialog{padding:0;border:0;border-radius:20px;width:min(1040px,96vw);height:min(820px,92dvh);max-width:none;max-height:none;overflow:hidden;background:#fefefe;color:#141210;box-shadow:0 16px 60px #0004}
+.wearly-studio-dialog::backdrop,.wearly-photo-dialog::backdrop{background:#10101099;backdrop-filter:blur(5px)}
+.wearly-studio-dialog header{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;border-bottom:1px solid #e0e0e0;font-size:13px;font-weight:750}
+.wearly-studio-dialog iframe{border:0;width:100%;height:calc(100% - 56px);display:block}
+.wearly-plus-close{border:0;background:#f0f0f0;color:#111;border-radius:50%;width:38px;height:38px;font-size:23px;cursor:pointer}
+.wardrobe-shell>.wardrobe-collection-bar{position:static;margin:12px 0 14px}
+.detail-shell .item-heading{position:relative;padding-right:130px;min-height:65px}
+.detail-shell .item-heading .wearly-mini-actions{position:absolute;right:0;top:4px;display:flex;gap:4px;align-items:center}
+.detail-shell .wearly-mini-actions .toggle-row{display:grid;place-items:center;border:1px solid #e0e0e0;border-radius:50%;padding:0;width:39px;height:39px;min-height:39px;background:#f5f5f5;color:#444}
+.detail-shell .wearly-mini-actions .toggle-row[aria-pressed=true]{background:#fff1e9;color:#f24a08;border-color:#f24a08}
+.detail-shell .wearly-mini-actions .toggle-row svg{width:19px;height:19px}
+.detail-shell .wearly-mini-actions .toggle-row span{display:none}
+.wearly-colour-dot{display:inline-block;vertical-align:middle;border:1px solid #aaa;width:16px;height:16px;border-radius:50%;margin-right:6px}
+.wearly-upload-tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.wearly-upload-tools button,.wearly-photo-dialog button{min-height:42px;border-radius:12px;padding:8px 12px;border:1px solid #e0e0e0;background:#fff;color:#171210;font-weight:700;font-size:13px;cursor:pointer}
+.wearly-upload-tools .wearly-accent,.wearly-photo-dialog .wearly-accent{background:#f24a08;color:white;border-color:#f24a08}
+.wearly-photo-dialog{width:min(480px,94vw);max-height:90dvh;padding:16px;border:0;border-radius:20px;color:#151210;background:#fff;overflow:auto}
+.wearly-photo-dialog canvas{display:block;width:100%;height:220px;object-fit:contain;background:repeating-conic-gradient(#eee 0% 25%,#fff 0% 50%) 50% / 16px 16px;border-radius:12px}
+.wearly-photo-dialog h2{font-size:18px;margin:0 0 12px}.wearly-photo-dialog .wearly-sliders{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.wearly-photo-dialog label{display:grid;gap:4px;font-size:12px;font-weight:600}.wearly-photo-dialog input[type=range]{width:100%;accent-color:#f24a08}.wearly-photo-dialog footer{display:flex;gap:8px;flex-wrap:wrap}.wearly-photo-dialog p{font-size:12px;color:#666}
+@media(max-width:600px){.wearly-studio-dialog{width:100vw;height:100dvh;border-radius:0;margin:0}.wearly-studio-dialog header{padding-top:max(9px,env(safe-area-inset-top))}.wearly-studio-dialog iframe{height:calc(100% - 56px - env(safe-area-inset-top))}.profile-identity .profile-summary{gap:8px 4px}.detail-shell .item-heading{padding-right:0}.detail-shell .item-heading .wearly-mini-actions{position:static;justify-content:flex-end;margin:6px 0}}
+
+/* Profile v2: no legacy artwork, no dashboard counters, viewport-safe editor. */
+.profile-shell .identity-stats,.profile-shell .profile-summary{display:none!important}
+.profile-shell .profile-layout{gap:14px}
+.profile-shell .profile-identity .character-stage{height:clamp(218px,64vw,300px);padding:0;display:grid;place-items:center;background:linear-gradient(145deg,#fff3eb,#f6dcca)}
+.profile-shell .wearly-card-status{position:relative;z-index:0;padding:16px;color:#835a43;font-size:12px;text-align:center}
+.profile-shell .wearly-3d-card{z-index:1;border-radius:inherit;pointer-events:auto}
+.profile-shell .profile-identity .character-wrap .face-thumb{display:grid;place-items:center;width:64px;height:64px;overflow:visible;padding:0;border:3px solid white;box-shadow:0 3px 14px #0002;background:#fff2e9;color:#b84011;font-weight:800;font-size:22px}
+.profile-shell .face-thumb img{width:100%;height:100%;object-fit:cover;border-radius:50%}.profile-shell .face-thumb img[hidden],.profile-shell .face-thumb [hidden]{display:none!important}
+.profile-shell .wearly-photo-badge{position:absolute;bottom:-3px;right:-4px;width:22px;height:22px;display:grid;place-items:center;border:2px solid white;background:#f24a08;color:#fff;border-radius:50%;font-size:15px;line-height:1}
+.profile-shell .identity-text{margin:10px 0 6px}.profile-shell .identity-text h2{font-size:21px}.profile-shell .identity-text p{margin:2px 0}.profile-shell .identity-actions{margin:8px 0 0}.profile-shell .identity-actions .profile-primary,.profile-shell .identity-actions .profile-secondary{min-height:42px}
+.profile-shell .account-status-card{display:none}.profile-shell .profile-content .account-status-card{display:flex}
+.profile-shell .profile-tabs{position:relative;margin:0}.profile-shell .profile-tabs a{padding:12px 1px}.profile-shell .section-heading{margin:14px 0 10px}
+html.wearly-modal-open,html.wearly-modal-open body{overflow:hidden!important;overscroll-behavior:none}
+.wearly-studio-dialog[open]{display:flex;flex-direction:column;position:fixed;inset:0;margin:auto;min-width:0;min-height:0;width:min(1060px,96vw);height:min(820px,calc(var(--wearly-viewport,100vh) - 24px));height:min(820px,calc(var(--wearly-viewport,100dvh) - 24px));max-height:none;max-width:none;padding:0;border:0;overflow:hidden;box-sizing:border-box}
+.wearly-studio-dialog[open] header{flex:0 0 auto;min-height:52px;box-sizing:border-box;padding:7px 12px;background:#fff;color:#181210}
+.wearly-studio-dialog[open] iframe{display:block;flex:1 1 0;min-height:0;min-width:0;height:0;width:100%;border:0}
+.wearly-profile-photo-dialog{position:fixed;inset:0;margin:auto;width:min(420px,calc(100% - 24px));max-height:calc(100% - 30px);overflow:auto;padding:20px;border:0;border-radius:22px;background:#fff;color:#151515;box-shadow:0 12px 48px #0003}.wearly-profile-photo-dialog::backdrop{background:#14100e88;backdrop-filter:blur(4px)}
+.wearly-profile-photo-dialog h2{font-size:19px;margin:0 0 16px}.wearly-profile-photo-dialog p{font-size:12px;line-height:1.5;margin:10px 0;color:#666}.wearly-profile-photo-dialog .wearly-photo-error{color:#a22}.wearly-profile-photo-dialog input{max-width:100%;min-height:44px;font-size:14px}.wearly-profile-photo-dialog .wearly-photo-preview{width:118px;height:118px;object-fit:cover;border-radius:50%;margin:0 auto 15px;display:block}.wearly-profile-photo-dialog .wearly-photo-preview[hidden]{display:none}.wearly-profile-photo-dialog footer{display:flex;gap:7px;flex-wrap:wrap}.wearly-profile-photo-dialog button{flex:1;min-height:44px;padding:8px;border-radius:12px;font-size:12px;font-weight:700;border:1px solid #e0e0e0}.wearly-photo-save{background:#f24a08;color:white}.wearly-photo-secondary{background:#f4f4f4;color:#222}
+@media(max-width:819px){.wearly-studio-dialog[open]{inset:0 auto auto 0;width:100%;height:var(--wearly-viewport,100vh);height:var(--wearly-viewport,100dvh);margin:0;border-radius:0;padding:0 0 env(safe-area-inset-bottom,0px)}.wearly-studio-dialog[open] header{padding-top:calc(7px + env(safe-area-inset-top,0px));padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}.wearly-studio-dialog[open] iframe{height:0;flex:1 1 0}.profile-shell .profile-layout{gap:12px}}
+
+/* Profile and home: one character renderer only. */
+.profile-shell .profile-identity .character-wrap{height:clamp(176px,48vw,218px);border-radius:23px;overflow:hidden;background:#f7e3d4;isolation:isolate;border:1px solid #efddce}
+.profile-shell .profile-identity .character-stage{position:absolute;inset:0;height:100%;width:100%;border:0;border-radius:0;background:linear-gradient(135deg,#fff4e9,#f2d7c7)}
+.profile-shell .wearly-card-status{position:absolute;right:8px;bottom:10px;width:46%;font-size:11px;color:#785a49;z-index:1}
+.profile-shell .character-wrap .wearly-3d-card{width:100%;height:100%;border-radius:0;z-index:1;pointer-events:none}
+.profile-shell .wearly-card-left{position:absolute;inset:0 auto 0 0;width:54%;padding:13px 12px;z-index:3;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px;pointer-events:none;background:linear-gradient(90deg,#fff8f0ed,#fff8f0a8 73%,transparent)}
+.profile-shell .profile-identity .character-wrap .face-thumb{position:relative;inset:auto;width:64px;height:64px;flex:none;pointer-events:auto;margin:0 0 2px;z-index:2;background:#fff8f1;border:3px solid white;box-shadow:0 3px 12px #6e452328;color:#b54c20}
+.profile-shell .wearly-card-name{max-width:100%;font-size:clamp(16px,4.6vw,23px);line-height:1.15;font-weight:800;color:#2e211b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-shell .wearly-card-handle{font-size:12px;line-height:1.2;color:#775a4a;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-shell .wearly-card-profile{pointer-events:auto;border:1px solid #c9977e68;border-radius:20px;font-size:11px;font-weight:700;padding:6px 10px;color:#6d341d;background:#fff9;min-height:32px}
+.profile-shell .profile-identity .character-wrap .character-edit{position:absolute;top:10px;right:10px;left:auto;bottom:auto;z-index:5;width:36px;height:36px;min-height:36px;padding:0;display:grid;place-items:center}
+.profile-shell .wearly-character-hit{position:absolute;inset:0 0 0 54%;z-index:2;background:transparent;border:0;cursor:pointer}
+.profile-shell .wearly-bio{font-size:12px;color:#666;line-height:1.4;margin:7px 4px 0;overflow-wrap:anywhere}
+.profile-shell .profile-layout{gap:8px}.profile-shell .profile-tabs a{padding:12px 0}.profile-shell .profile-header{margin-bottom:12px}
+.home-face.wearly-home-avatar{position:relative;overflow:hidden;display:grid;place-items:center;isolation:isolate;background:#f6dfcf;color:#a64a24;border-radius:50%;font-weight:800}
+.wearly-home-portrait{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;visibility:hidden}.wearly-home-portrait[data-ready=true]{visibility:visible}
+.wearly-home-initial{font-size:18px}
+@media(min-width:820px){.profile-shell .profile-identity .character-wrap{height:230px}.profile-shell .wearly-card-left{padding:18px}.profile-shell .profile-identity .character-wrap .face-thumb{width:76px;height:76px}}
+
+.home-face .wearly-home-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+/* Compact profile: identity on the right, character on the left. */
+.profile-shell .profile-identity .wearly-v4-card{height:clamp(172px,46vw,218px);background:#f3d9c8;border:0;border-radius:22px;overflow:hidden}
+.profile-shell .wearly-v4-card .character-stage{inset:0;width:100%;height:100%;background:linear-gradient(135deg,#f6e1d3,#ebc6af)}
+.profile-shell .wearly-v4-card .wearly-card-left{inset:0 0 0 auto;width:48%;background:linear-gradient(270deg,#fff5e9e8,#fff5e998 75%,transparent);padding:12px 12px 10px;align-items:flex-start;gap:4px}
+.profile-shell .wearly-v4-card .wearly-character-hit{inset:0 48% 0 0}
+.profile-shell .wearly-v4-card .character-edit{top:10px;left:10px;right:auto;bottom:auto}
+.profile-shell .wearly-v4-card .face-thumb{width:60px;height:60px;min-height:60px;overflow:visible;margin:0 0 3px;flex-shrink:0}
+.profile-shell .wearly-v4-card .face-thumb img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.profile-shell .wearly-v4-card .wearly-card-name{margin:0;font-size:clamp(16px,4.5vw,21px)}
+.profile-shell .wearly-v4-card .wearly-card-handle{margin:0}
+.profile-shell .wearly-v4-card .wearly-card-profile{min-height:32px;margin-top:3px}
+.profile-shell .wearly-card-status{left:10px;right:auto;width:43%;bottom:8px;text-align:center}
+.wearly-about{display:grid;grid-template-columns:1fr auto;gap:3px 12px;padding:10px 3px 2px}.wearly-about h3{font-size:13px;margin:0;color:inherit}.wearly-about p{grid-row:2;grid-column:1;margin:0;font-size:12px;line-height:1.45;color:#808080;overflow-wrap:anywhere}.wearly-about button{grid-row:1/3;grid-column:2;border:0;background:transparent;color:#f24a08;font-weight:700;min-width:44px;cursor:pointer}
+.profile-shell .profile-content{min-height:calc(100dvh - 115px);scroll-margin-top:12px}.profile-shell .profile-content .section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.profile-shell .profile-content .section-heading .text-button{margin:0 0 0 auto;width:auto;display:inline-flex;align-items:center;justify-content:center;min-height:40px;flex:none}
+.wearly-profile-photo-dialog select{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;background:white;color:#151210}.wearly-profile-photo-dialog label{display:grid;gap:6px;font-weight:700;font-size:13px}.wearly-profile-photo-dialog .wearly-portrait-frame{width:116px;height:116px;border-radius:50%;border:0;margin:0 auto;display:block}.wearly-profile-photo-dialog .wearly-portrait-frame[hidden]{display:none}
+@media(min-width:820px){.profile-shell .profile-content{min-height:0}.profile-shell .wearly-v4-card .wearly-card-left{padding:18px}.profile-shell .wearly-v4-card .face-thumb{width:76px;height:76px;min-height:76px}}

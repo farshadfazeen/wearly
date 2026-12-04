@@ -8,11 +8,13 @@
     <title>Profile | Wearly</title>
     <link rel="stylesheet" href="{% static 'css/clothing.css' %}?v=final2">
     <link rel="stylesheet" href="{% static 'css/profile.css' %}?v=final2">
-    <script src="{% static 'js/profile.js' %}?v=final2" defer></script>
 
-    <link rel="stylesheet" href="{% static 'css/wearly-plus.css' %}?v=wearly-plus-v1">
-    <script src="{% static 'js/wearly-plus.js' %}?v=wearly-plus-v1" defer></script>
-{% include "shared/mobile_head.html" %}</head>
+
+
+<link rel="stylesheet" href="{% static 'css/wearly-profile-v4.css' %}?v=4">
+    <script src="{% static 'js/wearly-dialogs-v4.js' %}?v=4" defer></script>
+    <script src="{% static 'js/wearly-profile-v4.js' %}?v=4" defer></script>
+    {% include "shared/mobile_head.html" %}</head>
 <body>
     {% include 'clothing/icons.html' %}
     <svg class="icon-library" width="0" height="0" aria-hidden="true"><defs>
@@ -26,22 +28,20 @@
         {% if messages %}<div class="profile-messages" role="status">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
         <div class="profile-layout">
             <section class="profile-identity">
-                <div class="character-wrap">
-                    {% include 'clothing/profile/character_fragment.html' %}
-                    {% if not is_guest %}<button type="button" class="character-edit" data-open="avatar-editor"><svg><use href="#i-edit"/></svg><span>Customize</span></button>{% endif %}
+                <div class="character-wrap wearly-v4-card" data-studio-url="{% static 'wearly-studio-v4/index.html' %}">
+                    <div class="character-stage" aria-label="Your character"><p class="wearly-card-status" role="status">Loading character…</p></div>
+                    <div class="wearly-card-left">
+                        <button type="button" class="face-thumb" {% if is_guest or not request.user.is_authenticated %}disabled aria-label="Profile photo"{% else %}aria-label="Edit profile photo or portrait pose"{% endif %}><img alt="" hidden><span class="wearly-photo-initial">{% if is_guest %}G{% else %}{{ profile.display_name|default:'W'|first|upper }}{% endif %}</span>{% if not is_guest and request.user.is_authenticated %}<span class="wearly-photo-badge" aria-hidden="true">+</span>{% endif %}</button>
+                        <h2 class="wearly-card-name">{% if is_guest %}Guest{% else %}{{ profile.display_name|default:'Your profile' }}{% endif %}</h2>
+                        {% if profile.username and not is_guest %}<p class="wearly-card-handle">@{{ profile.username }}</p>{% endif %}
+                        {% if not is_guest %}<button type="button" class="wearly-card-profile" data-open="details-editor">Edit profile</button>{% endif %}
+                    </div>
+                    {% if not is_guest %}<button type="button" class="wearly-character-hit" data-wearly-edit aria-label="Edit character"></button><button type="button" class="character-edit" data-wearly-edit aria-label="Customize character"><svg><use href="#i-edit"/></svg></button>{% endif %}
                 </div>
-                <div class="identity-stats">
-                    <div><strong>{% if totals %}{{ totals.0.currency }} {{ totals.0.total|floatformat:0 }}{% else %}0{% endif %}</strong><small>Wardrobe value</small></div>
-                    <button type="button" class="face-thumb" {% if not is_guest %}data-open="avatar-editor" aria-label="Edit character"{% else %}disabled aria-label="Guest character"{% endif %}>{% include 'clothing/profile/avatar.html' with portrait=True avatar_id='profile-face' %}</button>
-                    <div><strong>{{ piece_count }}</strong><small>Pieces</small></div>
-                </div>
-                <div class="identity-text"><h2>{% if is_guest %}Guest{% else %}{{ profile.display_name|default:'Your profile' }}{% endif %}</h2>{% if profile.username and not is_guest %}<p>@{{ profile.username }}</p>{% endif %}{% if profile.bio and not is_guest %}<p class="profile-bio">{{ profile.bio }}</p>{% endif %}</div>
-                <div class="account-status-card"><span class="account-mark" aria-hidden="true">{% if google_connected %}G{% elif is_guest %}○{% else %}W{% endif %}</span><div class="account-status-copy">{% if is_guest %}<strong>Guest mode</strong><small>No account connected</small>{% elif google_connected %}<strong>Google account connected</strong><small>{{ google_email }}</small>{% elif request.user.is_authenticated %}<strong>Wearly account</strong><small>{{ request.user.get_username }}</small>{% else %}<strong>Local demo</strong><small>Development only</small>{% endif %}</div>{% if is_guest %}<span class="account-pill">Guest</span>{% elif request.user.is_authenticated %}<span class="account-pill">Account</span>{% endif %}</div>
-                {% if is_guest %}<a class="profile-secondary full guest-convert" href="{% url 'register' %}">Create account to unlock your wardrobe</a>{% endif %}
-                {% if not is_guest %}<div class="identity-actions"><button type="button" class="profile-primary" data-open="details-editor"><svg><use href="#i-edit"/></svg>Edit profile</button><button type="button" class="profile-secondary" data-open="avatar-editor">Edit character</button></div>{% endif %}
-                <div class="profile-summary"><div><strong>{{ outfit_count }}</strong><span>Outfits</span></div><div><strong>{{ wear_count }}</strong><span>Wear records</span></div><div><strong>{{ collections|length }}</strong><span>Collections</span></div></div>
+                {% if not is_guest %}<div class="wearly-about"><h3>About</h3><p>{{ profile.bio|default:'Add a little about yourself.' }}</p><button type="button" data-open="details-editor" aria-label="Edit about">Edit</button></div>{% endif %}
+                {% if is_guest %}<a class="profile-secondary full guest-convert" href="{% url 'register' %}">Create account</a>{% endif %}
             </section>
-            <section class="profile-content">
+            <section class="profile-content" id="wearly-profile-sections">
                 <nav class="profile-tabs" aria-label="Profile sections">
                     <a href="?tab=pieces" {% if tab == 'pieces' %}aria-current="page"{% endif %}>Pieces</a>
                     <a href="?tab=favourites" {% if tab == 'favourites' %}aria-current="page"{% endif %}>Favourites</a>
@@ -62,8 +62,8 @@
                 {% else %}
                     <div class="section-heading"><h2>Settings</h2></div>
                     <div class="settings-card"><h3>Personal preferences</h3>{% if not is_guest %}<form method="post" action="{% url 'profile_action' %}">{% csrf_token %}<input type="hidden" name="action" value="settings"><label class="profile-field">Preferred display currency<select name="currency">{% for value in currencies %}<option value="{{ value }}" {% if profile.currency == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></label><p class="setting-note">Your wardrobe value is displayed by original currency, without conversion.</p><button class="profile-primary full">Save preferences</button></form>{% else %}<p class="setting-note">Create an account to save preferences.</p>{% endif %}{% for total in totals %}<div class="currency-row"><span>{{ total.currency }}</span><strong>{{ total.total|floatformat:2 }}</strong></div>{% endfor %}</div>
-                    {% if not is_guest %}<div class="settings-card"><h3>Character</h3><button type="button" class="settings-row" data-open="avatar-editor">Customize appearance <span>›</span></button><form method="post" action="{% url 'profile_action' %}" data-confirm="Reset your character appearance?"><input type="hidden" name="action" value="reset_avatar">{% csrf_token %}<button class="settings-row">Reset character <span>›</span></button></form></div>{% endif %}
-                    <div class="settings-card"><h3>Account</h3>{% if is_guest %}<p class="setting-note">You are exploring Wearly as a guest. Create a free username-based account to save clothing, outfits and profile settings.</p><a class="profile-primary full guest-convert" href="{% url 'login' %}">Sign in</a><a class="profile-secondary full guest-convert" href="{% url 'register' %}">Create account</a>{% elif request.user.is_authenticated %}<div class="account-status-card"><span class="account-mark">{% if google_connected %}G{% else %}W{% endif %}</span><div class="account-status-copy"><strong>{% if google_connected %}Google connected{% else %}Username account{% endif %}</strong><small>{% if google_connected %}{{ google_email }}{% else %}{{ request.user.get_username }}{% endif %}</small></div></div>{% if google_available and not google_connected %}<form method="post" action="{% provider_login_url 'google' process='connect' %}">{% csrf_token %}<button class="settings-row">Connect Google account <span>›</span></button></form>{% endif %}{% if google_available %}<a class="settings-row" href="{% url 'socialaccount_connections' %}">Manage connected accounts <span>›</span></a>{% endif %}{% if request.user.has_usable_password %}<a class="settings-row" href="{% url 'reset_password' %}">Change password <span>›</span></a>{% else %}<a class="settings-row" href="{% url 'reset_password' %}">Recover with a verified credential <span>›</span></a>{% endif %}<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="settings-row">Log out <span>›</span></button></form>{% else %}<p class="setting-note">Local development demo.</p><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="settings-row">Log out</button></form>{% endif %}</div>
+                    {% if not is_guest %}<div class="settings-card"><h3>Character</h3><button type="button" class="settings-row" data-wearly-edit>Customize appearance <span>›</span></button><form method="post" action="{% url 'profile_action' %}" data-confirm="Reset your character appearance?"><input type="hidden" name="action" value="reset_avatar">{% csrf_token %}<button class="settings-row">Reset character <span>›</span></button></form></div>{% endif %}
+                    <div class="settings-card"><h3>Account</h3>{% if is_guest %}<p class="setting-note">You are exploring Wearly as a guest. Create a free Wearly account to save clothing, outfits and profile settings.</p><a class="profile-primary full guest-convert" href="{% url 'login' %}">Sign in</a><a class="profile-secondary full guest-convert" href="{% url 'register' %}">Create account</a>{% elif request.user.is_authenticated %}<div class="account-status-card"><span class="account-mark">{% if google_connected %}G{% else %}W{% endif %}</span><div class="account-status-copy"><strong>{% if google_connected %}Google connected{% else %}Wearly account{% endif %}</strong><small>{% if google_connected %}{{ google_email }}{% else %}{{ request.user.get_username }}{% endif %}</small></div></div>{% if google_available and not google_connected %}<form method="post" action="{% provider_login_url 'google' process='connect' %}">{% csrf_token %}<button class="settings-row">Connect Google account <span>›</span></button></form>{% endif %}{% if google_available %}<a class="settings-row" href="{% url 'socialaccount_connections' %}">Manage connected accounts <span>›</span></a>{% endif %}{% if request.user.has_usable_password %}<a class="settings-row" href="{% url 'reset_password' %}">Change password <span>›</span></a>{% else %}<a class="settings-row" href="{% url 'reset_password' %}">Recover with a verified credential <span>›</span></a>{% endif %}<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="settings-row">Log out <span>›</span></button></form>{% else %}<p class="setting-note">Local development demo.</p><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="settings-row">Log out</button></form>{% endif %}</div>
                     <div class="settings-card"><h3>Privacy &amp; data</h3>{% if not is_guest %}<a class="settings-row" href="{% url 'profile_export' %}">Export wardrobe records <span>›</span></a><p class="setting-note">Export includes clothing details, outfits, collections and calendar records, without photos.</p>{% endif %}<a class="settings-row" href="{% url 'wearly_privacy' %}">Privacy policy <span>›</span></a><a class="settings-row" href="{% url 'wearly_terms' %}">Terms of service <span>›</span></a>{% if request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser %}<a class="settings-row account-danger" href="{% url 'delete_account' %}">Delete account <span>›</span></a>{% endif %}</div>
                 {% endif %}
             </section>
