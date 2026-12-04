@@ -60,3 +60,23 @@ class ClothingTests(TestCase):
         self.assertTrue(response.json()['image'])
         self.assertEqual(response.json()['details']['name'], 'Navy T-shirt')
         self.assertEqual(analyze.call_args.args[1], 'body')
+
+    def test_compressed_image_and_private_revalidation(self):
+        self.assertEqual(self.upload().status_code, 201)
+        item = ClothingItem.objects.get()
+        url = reverse('clothing_image', args=[item.pk])
+        response = self.client.get(url)
+        self.assertEqual(response['Content-Type'], 'image/webp')
+        self.assertIn('private', response['Cache-Control'])
+        self.assertIn('no-cache', response['Cache-Control'])
+        self.assertEqual(Image.open(BytesIO(response.content)).format, 'WEBP')
+        etag = response['ETag']
+        self.assertEqual(self.client.get(url, HTTP_IF_NONE_MATCH=etag).status_code, 304)
+        other = Client()
+        other.get(reverse('add_clothing'))
+        self.assertEqual(other.get(url, HTTP_IF_NONE_MATCH=etag).status_code, 404)
+        item.image = image_file().read()
+        item.save(update_fields=['image'])
+        previous = self.client.get(url, HTTP_IF_NONE_MATCH=etag)
+        self.assertEqual(previous.status_code, 200)
+        self.assertEqual(previous['Content-Type'], 'image/png')

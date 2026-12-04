@@ -1,9 +1,11 @@
 import base64
+import hashlib
 import secrets
 
 from django.core import signing
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
+from django.utils.cache import get_conditional_response, patch_vary_headers
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
 
@@ -46,7 +48,7 @@ def process_view(request):
         return JsonResponse({'error': str(exc)}, status=400)
     guide = request.POST.get('guide', '')
     output, details, status = analyze(image, guide if guide in ('body', 'legs') else '')
-    return JsonResponse({'image': base64.b64encode(encode_image(output)).decode('ascii'), 'details': details, 'status': status})
+    return JsonResponse({'image': base64.b64encode(encode_image(output)).decode('ascii'), 'details': details, 'status': status, 'mime': 'image/webp'})
 
 
 @require_POST
@@ -83,8 +85,13 @@ def image_view(request, item_id):
     if not owner:
         from django.http import Http404
         raise Http404
-    item = get_object_or_404(ClothingItem, id=item_id, owner_key=owner)
-    response = HttpResponse(bytes(item.image), content_type='image/png')
-    response['Cache-Control'] = 'private, no-store'
+    item = get_object_or_404(ClothingItem.objects.only('image'), id=item_id, owner_key=owner)
+    data = bytes(item.image)
+    mime = 'image/webp' if data[:4] == b'RIFF' and data[8:12] == b'WEBP' else 'image/png'
+    etag = '"' + hashlib.sha256(data).hexdigest() + '"'
+    response = HttpResponse(data, content_type=mime)
+    response['ETag'] = etag
+    response['Cache-Control'] = 'private, no-cache, max-age=0, must-revalidate'
     response['X-Content-Type-Options'] = 'nosniff'
-    return response
+    patch_vary_headers(response, ['Cookie'])
+    return get_conditional_response(request, etag=etag, response=response)

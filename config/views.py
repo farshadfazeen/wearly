@@ -3,6 +3,8 @@ import logging
 
 from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.contrib.auth.forms import PasswordResetForm
+from allauth.account.models import EmailAddress
+from django.db.models import Q
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.staticfiles import finders
 from django.conf import settings
@@ -79,6 +81,7 @@ def register_account(request):
                 raise ValidationError('Unable to create an account with this email.')
             candidate.set_password(password)
             candidate.save(force_insert=True)
+            EmailAddress.objects.create(user=candidate, email=email, primary=True, verified=False)
             PersonalProfile.objects.create(owner_key=f'user:{candidate.pk}', display_name=name)
     except IntegrityError as exc:
         raise ValidationError('Unable to create an account with this email.') from exc
@@ -107,7 +110,7 @@ def authentication_view(request, screen='welcome'):
                 cache.set(key, 1, timeout=300)
                 attempts = 1
             if attempts > 15:
-                return render(request, 'accounts/authentication.html', {**artwork(), 'screen': screen, 'form_error': 'Too many requests. Try again in a few minutes.'}, status=429)
+                return render(request, 'accounts/authentication.html', {**artwork(), 'screen': screen, 'form_error': 'Too many requests. Try again in a few minutes.', 'providers': settings.SOCIALACCOUNT_PROVIDERS}, status=429)
         if screen == 'login':
             username = request.POST.get('username', '').strip()
             password = request.POST.get('password', '')
@@ -116,7 +119,15 @@ def authentication_view(request, screen='welcome'):
                 request.session[SESSION_KEY] = True
                 remember_style(request)
                 return redirect('home')
-            user = authenticate(request, username=username.lower(), password=password) if len(username) <= 150 and len(password) <= 256 else None
+            user = None
+            if username and len(username) <= 150 and len(password) <= 256:
+                User = get_user_model()
+                matches = list(User.objects.filter(Q(username__iexact=username) | Q(email__iexact=username)).order_by('pk')[:2])
+                if len(matches) == 1:
+                    user = authenticate(request, username=matches[0].get_username(), password=password)
+                else:
+                    # Run the password hasher even for unknown or ambiguous identities.
+                    User().set_password(password)
             if user is not None:
                 login(request, user)
                 remember_style(request)
@@ -132,7 +143,10 @@ def authentication_view(request, screen='welcome'):
                 status = 400
         elif screen == 'reset':
             form = PasswordResetForm(request.POST)
-            if form.is_valid():
+            if not settings.WEARLY_RESET_EMAIL_READY:
+                error = 'Password recovery email is not configured yet. Please try again later.'
+                status = 503
+            elif form.is_valid():
                 try:
                     form.save(request=request, use_https=request.is_secure(),
                               email_template_name='accounts/reset_email.txt',
@@ -149,6 +163,10 @@ def authentication_view(request, screen='welcome'):
             return redirect('login')
     response = render(request, 'accounts/authentication.html', {
         **artwork(), 'screen': screen, 'form_error': error, 'username': username, 'reset_sent': sent,
+        'providers': settings.SOCIALACCOUNT_PROVIDERS,
+        'register_name': request.POST.get('full_name', '') if screen == 'register' else '',
+        'register_email': request.POST.get('email', '') if screen == 'register' else '',
+        'reset_email': request.POST.get('email', '') if screen == 'reset' else '',
     }, status=status)
     response['Cache-Control'] = 'no-store'
     return response

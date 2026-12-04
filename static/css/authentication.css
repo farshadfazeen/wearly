@@ -83,3 +83,16 @@ form > input[type="hidden"] { display: none; }
 form .notice { margin: 0 0 6px; }
 
 .social-buttons button:disabled { cursor: default; opacity: .55; }
+
+.social-buttons { display: flex; flex-wrap: wrap; gap: 9px; }
+.social-buttons form { flex: 1 1 88px; min-width: 0; }
+.social-buttons button { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; font-size: 12px; font-weight: 700; padding: 8px; }
+.social-buttons svg { width: 20px; height: 20px; flex-shrink: 0; }
+.form-shell .errorlist { color: #8B300E; font-size: 13px; padding-left: 18px; }
+.form-shell form p { margin: 8px 0; }
+.form-shell form p input { width: 100%; min-height: 49px; border: 1px solid #E0E0E0; border-radius: 12px; background: #F5F5F5; padding: 10px 14px; font-size: 16px; }
+.form-shell form p label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 13px; }
+.form-shell .helptext { display: block; margin-top: 7px; color: var(--muted); font-size: 12px; }
+@media (max-width: 767px) { .form-area { place-items: start center; } .form-shell { width: min(100%, 440px); } .form-options { flex-wrap: wrap; } .form-area input { scroll-margin-block: 24px; } }
+.form-shell form button[type="submit"]:not(.visibility):not(.social-buttons button) { min-height: 48px; border: 0; border-radius: 12px; background: var(--orange); color: #fff; font-weight: 700; padding: 12px; }
+.form-shell > p a { color: #C43B06; }

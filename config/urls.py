@@ -1,7 +1,7 @@
 """Root URL configuration."""
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
-from django.urls import path
+from django.urls import include, path
 
 from apps.clothing import views as clothing_views, wardrobe_views, outfit_views, profile_views, home_views
 
@@ -9,6 +9,8 @@ from . import pwa
 from .views import authentication_view, onboarding_view, splash_view, start_view, logout_view
 
 urlpatterns = [
+    path("", include("config.legal_urls")),
+
     path("manifest.webmanifest", pwa.manifest, name="manifest"),
     path("service-worker.js", pwa.worker, name="service_worker"),
     path("", splash_view, name="splash"),
@@ -43,5 +45,6 @@ urlpatterns = [
     path("profile/character/today/", profile_views.today_character, name="today_character"),
     path("reset-password/<uidb64>/<token>/", auth_views.PasswordResetConfirmView.as_view(template_name="accounts/reset_confirm.html"), name="password_reset_confirm"),
     path("reset-password/complete/", auth_views.PasswordResetCompleteView.as_view(template_name="accounts/reset_complete.html"), name="password_reset_complete"),
+    path("accounts/", include("allauth.urls")),
     path("admin/", admin.site.urls),
 ]

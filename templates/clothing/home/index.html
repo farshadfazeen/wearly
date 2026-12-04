@@ -40,7 +40,7 @@
                     <div class="home-hero">
                         <div class="hero-art daily-look-art">
                             {% for item in today_pieces|slice:':4' %}
-                                <a href="{% url 'wardrobe_detail' item.pk %}" title="{{ item.name }}"><img src="{% url 'clothing_image' item.pk %}" alt="{{ item.name }}"></a>
+                                <a href="{% url 'wardrobe_detail' item.pk %}" title="{{ item.name }}"><img decoding="async" loading="lazy" src="{% url 'clothing_image' item.pk %}" alt="{{ item.name }}"></a>
                             {% empty %}
                                 <div class="daily-look-empty"><svg><use href="#i-shirt"/></svg></div>
                             {% endfor %}
@@ -83,7 +83,7 @@
                     <a href="{% url 'profile' %}?tab=favourites"><span><svg><use href="#h-heart"/></svg></span>Favourites</a>
                 </div></section>
                 <section class="home-section planner-panel"><div class="section-heading"><h2>Coming up</h2><a href="{% url 'outfit_calendar' %}">View calendar <svg><use href="#h-next"/></svg></a></div>
-                    {% for plan in upcoming %}<a class="plan-row" href="{% url 'outfit_calendar' %}?day={{ plan.date|date:'Y-m-d' }}"><span class="plan-date"><strong>{{ plan.date|date:'j' }}</strong>{{ plan.date|date:'M' }}</span><div><strong>{{ plan.outfit.name }}</strong><small>{{ plan.date|date:'l' }}</small></div><span class="plan-images">{% for item in plan.outfit.items.all|slice:':2' %}<img src="{% url 'clothing_image' item.pk %}" alt="" loading="lazy">{% endfor %}</span></a>{% empty %}<div class="quiet-empty"><svg><use href="#h-calendar"/></svg><p>No upcoming outfits yet.</p><a href="{% url 'outfit_calendar' %}">Plan your week</a></div>{% endfor %}
+                    {% for plan in upcoming %}<a class="plan-row" href="{% url 'outfit_calendar' %}?day={{ plan.date|date:'Y-m-d' }}"><span class="plan-date"><strong>{{ plan.date|date:'j' }}</strong>{{ plan.date|date:'M' }}</span><div><strong>{{ plan.outfit.name }}</strong><small>{{ plan.date|date:'l' }}</small></div><span class="plan-images">{% for item in plan.outfit.items.all|slice:':2' %}<img decoding="async" src="{% url 'clothing_image' item.pk %}" alt="" loading="lazy">{% endfor %}</span></a>{% empty %}<div class="quiet-empty"><svg><use href="#h-calendar"/></svg><p>No upcoming outfits yet.</p><a href="{% url 'outfit_calendar' %}">Plan your week</a></div>{% endfor %}
                 </section>
                 <section class="home-section" id="updates"><div class="section-heading"><h2>Wardrobe updates</h2></div><div class="update-list"><a href="{% url 'wardrobe' %}?state=laundry"><span class="update-icon"><svg><use href="#i-shirt"/></svg></span><div><strong>Laundry</strong><small>{% if laundry_count %}{{ laundry_count }} piece{{ laundry_count|pluralize }} waiting{% else %}All caught up{% endif %}</small></div><svg><use href="#h-next"/></svg></a><a href="{% url 'outfit_calendar' %}"><span class="update-icon"><svg><use href="#h-calendar"/></svg></span><div><strong>Upcoming plans</strong><small>{{ upcoming_count }} scheduled outfit{{ upcoming_count|pluralize }}</small></div><svg><use href="#h-next"/></svg></a></div></section>
                 {% if recent %}<section class="home-section recent-panel"><div class="section-heading"><h2>Recently added</h2><a href="{% url 'wardrobe' %}">Wardrobe <svg><use href="#h-next"/></svg></a></div>{% include 'clothing/home/pieces.html' with pieces=recent %}</section>{% endif %}

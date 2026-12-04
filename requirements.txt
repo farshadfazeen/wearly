@@ -4,3 +4,5 @@ whitenoise>=6.9,<7
 Pillow>=11,<14
 psycopg[binary]>=3.2,<4
 gunicorn>=23,<25; platform_system != "Windows"
+
+django-allauth[socialaccount]>=65.23,<66

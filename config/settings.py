@@ -8,7 +8,8 @@ from django.core.exceptions import ImproperlyConfigured
 BASE_DIR = Path(__file__).resolve().parent.parent
 env = environ.Env()
 environ.Env.read_env(BASE_DIR / '.env')
-DEBUG = env.bool('DJANGO_DEBUG', default=True)
+ON_VERCEL = bool(os.environ.get('VERCEL') or os.environ.get('VERCEL_ENV'))
+DEBUG = False if ON_VERCEL else env.bool('DJANGO_DEBUG', default=True)
 SECRET_KEY = env('DJANGO_SECRET_KEY', default='')
 if not SECRET_KEY:
     if not DEBUG:
@@ -23,20 +24,28 @@ if not SECRET_KEY:
             pass
     SECRET_KEY = key_file.read_text(encoding='utf-8').strip()
 ALLOWED_HOSTS = env.list('DJANGO_ALLOWED_HOSTS', default=['localhost', '127.0.0.1', '[::1]'] if DEBUG else [])
+if ON_VERCEL:
+    ALLOWED_HOSTS = list(dict.fromkeys(ALLOWED_HOSTS + ['wearly-v1.vercel.app', 'wearly-app.vercel.app', 'wearly-bice-mu.vercel.app'] + [os.environ[k] for k in ('VERCEL_URL', 'VERCEL_PROJECT_PRODUCTION_URL') if os.environ.get(k)]))
 if not DEBUG and (not ALLOWED_HOSTS or '*' in ALLOWED_HOSTS):
     raise ImproperlyConfigured('Set explicit DJANGO_ALLOWED_HOSTS for production.')
 CSRF_TRUSTED_ORIGINS = env.list('DJANGO_CSRF_TRUSTED_ORIGINS', default=[])
+if ON_VERCEL:
+    CSRF_TRUSTED_ORIGINS = list(dict.fromkeys(CSRF_TRUSTED_ORIGINS + ['https://' + host for host in ALLOWED_HOSTS if not host.startswith('.') and host != '*']))
 WEARLY_DEMO_ENABLED = DEBUG and env.bool('WEARLY_DEMO_ENABLED', default=True)
 INSTALLED_APPS = [
     'django.contrib.admin', 'django.contrib.auth', 'django.contrib.contenttypes',
     'django.contrib.sessions', 'django.contrib.messages', 'django.contrib.staticfiles',
     'apps.clothing.apps.ClothingConfig',
+    'allauth', 'allauth.account', 'allauth.socialaccount',
+    'allauth.socialaccount.providers.google', 'allauth.socialaccount.providers.github',
+    'allauth.socialaccount.providers.apple',
 ]
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware', 'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware', 'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware', 'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware', 'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'allauth.account.middleware.AccountMiddleware',
     'config.demo_access.DemoAccessMiddleware',
 ]
 ROOT_URLCONF = 'config.urls'
@@ -50,13 +59,18 @@ TEMPLATES = [{
 }]
 WSGI_APPLICATION = 'config.wsgi.application'
 ASGI_APPLICATION = 'config.asgi.application'
+if ON_VERCEL and not env('DATABASE_URL', default=''):
+    raise ImproperlyConfigured('Set DATABASE_URL to the hosted PostgreSQL connection string.')
 DATABASES = {'default': env.db('DATABASE_URL') if env('DATABASE_URL', default='') else {
     'ENGINE': 'django.db.backends.sqlite3', 'NAME': BASE_DIR / 'db.sqlite3',
 }}
 if DATABASES['default']['ENGINE'].endswith('sqlite3'):
     DATABASES['default']['OPTIONS'] = {'timeout': 20}
 else:
-    DATABASES['default']['CONN_MAX_AGE'] = 60
+    DATABASES['default']['CONN_MAX_AGE'] = 0 if ON_VERCEL else 60
+    DATABASES['default']['DISABLE_SERVER_SIDE_CURSORS'] = True
+if ON_VERCEL and DATABASES['default']['ENGINE'] != 'django.db.backends.postgresql':
+    raise ImproperlyConfigured('Vercel requires PostgreSQL, not local SQLite.')
 AUTH_PASSWORD_VALIDATORS = [{'NAME': 'django.contrib.auth.password_validation.' + validator} for validator in (
     'UserAttributeSimilarityValidator', 'MinimumLengthValidator', 'CommonPasswordValidator', 'NumericPasswordValidator',
 )]
@@ -81,7 +95,7 @@ SECURE_HSTS_SECONDS = 31536000 if not DEBUG else 0
 SECURE_HSTS_INCLUDE_SUBDOMAINS = False
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = 'same-origin'
-if env.bool('DJANGO_TRUST_PROXY_SSL', default=False):
+if ON_VERCEL or env.bool('DJANGO_TRUST_PROXY_SSL', default=False):
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 DATA_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
@@ -94,12 +108,35 @@ EMAIL_USE_TLS = env.bool('EMAIL_USE_TLS', default=True)
 DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default='Wearly <noreply@example.com>')
 EMAIL_TIMEOUT = 15
 
-ALLOWED_HOSTS += [
-    "wearly-v1.vercel.app",
-    "wearly-app.vercel.app",
+AUTHENTICATION_BACKENDS = [
+    'django.contrib.auth.backends.ModelBackend',
+    'allauth.account.auth_backends.AuthenticationBackend',
 ]
-
-CSRF_TRUSTED_ORIGINS += [
-    "https://wearly-v1.vercel.app",
-    "https://wearly-app.vercel.app",
-]
+ACCOUNT_LOGIN_METHODS = {'email'}
+ACCOUNT_SIGNUP_FIELDS = ['email*', 'password1*', 'password2*']
+ACCOUNT_EMAIL_VERIFICATION = 'mandatory'
+ACCOUNT_UNIQUE_EMAIL = True
+SOCIALACCOUNT_LOGIN_ON_GET = False
+SOCIALACCOUNT_EMAIL_AUTHENTICATION = False
+SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = False
+SOCIALACCOUNT_STORE_TOKENS = False
+SOCIALACCOUNT_AUTO_SIGNUP = True
+SOCIALACCOUNT_PROVIDERS = {}
+for provider, extra in [('google', {'SCOPE': ['profile', 'email'], 'OAUTH_PKCE_ENABLED': True}),
+                        ('github', {'SCOPE': ['user:email']})]:
+    client_id = env(provider.upper() + '_CLIENT_ID', default='')
+    client_secret = env(provider.upper() + '_CLIENT_SECRET', default='')
+    if client_id and client_secret:
+        SOCIALACCOUNT_PROVIDERS[provider] = {**extra, 'APPS': [{'client_id': client_id, 'secret': client_secret, 'key': ''}]}
+apple_id = env('APPLE_CLIENT_ID', default='')
+apple_team = env('APPLE_TEAM_ID', default='')
+apple_key = env('APPLE_KEY_ID', default='')
+apple_certificate = env('APPLE_PRIVATE_KEY', default='').replace('\\n', '\n')
+if all((apple_id, apple_team, apple_key, apple_certificate)):
+    SOCIALACCOUNT_PROVIDERS['apple'] = {'APPS': [{'client_id': apple_id, 'secret': apple_key,
+        'key': apple_team, 'settings': {'certificate_key': apple_certificate}}]}
+PASSWORD_RESET_TIMEOUT = 3600
+WEARLY_RESET_EMAIL_READY = (DEBUG or bool(EMAIL_HOST_USER and EMAIL_HOST_PASSWORD and EMAIL_HOST != 'localhost'))
+if ON_VERCEL and EMAIL_BACKEND != 'django.core.mail.backends.smtp.EmailBackend':
+    raise ImproperlyConfigured('Use SMTP email delivery in production.')
+SOCIALACCOUNT_ADAPTER = 'config.social_adapter.WearlySocialAdapter'

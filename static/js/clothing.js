@@ -164,10 +164,33 @@ function showPreview(details = {}, status = {}) {
     showScreen('preview');
 }
 
-function decodePNG(encoded) {
+function decodeProcessed(encoded, mime) {
     const text = atob(encoded);
     const bytes = Uint8Array.from(text, (character) => character.charCodeAt(0));
-    return new Blob([bytes], { type: 'image/png' });
+    return new Blob([bytes], { type: mime === 'image/webp' ? 'image/webp' : 'image/png' });
+}
+
+async function compactPhoto(file) {
+    if (file.size <= 650 * 1024) return file;
+    const url = URL.createObjectURL(file);
+    try {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        if (image.naturalWidth * image.naturalHeight > 30000000) return file;
+        const scale = Math.min(1, 1280 / Math.max(image.naturalWidth, image.naturalHeight));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', 0.86));
+        return blob && blob.type === 'image/webp' && blob.size < file.size
+            ? new File([blob], 'clothing.webp', { type: blob.type }) : file;
+    } catch {
+        return file;
+    } finally {
+        URL.revokeObjectURL(url);
+    }
 }
 
 async function readResponse(response) {
@@ -202,17 +225,20 @@ async function processPhoto(file, guide = '') {
     el('processing-image').src = state.originalUrl;
     showScreen('processing');
     const version = state.requestVersion;
+    if (el('skip-ai').checked) { showPreview(); return; }
     state.controller = new AbortController();
-    const data = new FormData();
-    data.append('image', file, file.name || 'capture.jpg');
-    data.append('guide', guide);
     try {
+        const compact = await compactPhoto(file);
+        if (version !== state.requestVersion) return;
+        const data = new FormData();
+        data.append('image', compact, compact.name || 'capture.jpg');
+        data.append('guide', guide);
         const response = await fetch(app.dataset.process, {
             method: 'POST', headers: { 'X-CSRFToken': csrfToken() }, body: data, signal: state.controller.signal,
         });
         const result = await readResponse(response);
         if (version !== state.requestVersion) return;
-        state.processed = decodePNG(result.image);
+        state.processed = decodeProcessed(result.image, result.mime);
         state.processedUrl = URL.createObjectURL(state.processed);
         showPreview(result.details, result.status);
     } catch (error) {
@@ -255,8 +281,10 @@ async function savePhoto(event) {
     el('save').textContent = 'Uploading…';
     const data = new FormData(form);
     const image = state.imageVersion === 'processed' ? state.processed : state.original;
-    data.append('image', image, state.imageVersion === 'processed' ? 'clothing.png' : state.original.name || 'clothing.jpg');
     try {
+        const compact = state.imageVersion === 'processed' ? image : await compactPhoto(image);
+        const filename = compact.type === 'image/webp' ? 'clothing.webp' : compact.type === 'image/png' ? 'clothing.png' : 'clothing.jpg';
+        data.append('image', compact, filename);
         await readResponse(await fetch(app.dataset.save, { method: 'POST', headers: { 'X-CSRFToken': csrfToken() }, body: data }));
         clearPhoto();
         window.location.assign(app.dataset.wardrobe);
