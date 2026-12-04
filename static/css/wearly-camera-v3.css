@@ -1,0 +1,13 @@
+#clothing-app .camera-frame{background:#e9e2dc;isolation:isolate;min-height:210px}
+#clothing-app .camera-guide{position:absolute;inset:0;pointer-events:none;z-index:2;display:grid;place-items:center}
+#clothing-app .camera-guide[hidden]{display:none!important}
+#clothing-app .camera-guide svg{position:absolute;inset:5% 6% 13%;width:88%;height:82%;stroke:none;filter:none;overflow:visible}
+#wearly-guide-shade{fill:#15151566;stroke:none;fill-rule:evenodd}#wearly-guide-shape{fill:none;stroke:white;stroke-width:2.8;stroke-dasharray:6 4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 3px #0009)}
+#clothing-app .camera-hint{z-index:3;max-width:95%;white-space:normal;line-height:1.2}
+#clothing-app .camera-modes{justify-content:flex-start;overflow-x:auto;scrollbar-width:none;gap:6px;padding:10px 0;overscroll-behavior-x:contain}
+#clothing-app .camera-modes .mode{flex:0 0 auto;min-height:40px;padding:8px 14px;border:1px solid #e7e1dc;border-radius:14px;font-size:12px}
+#clothing-app .camera-modes .mode.active{border-color:#f24a08;background:#fff1e8;color:#b83b0c}
+#clothing-app .camera-idle{z-index:4;padding:14px;text-align:center;gap:8px;max-width:95%}
+#clothing-app #wearly-native-fallback{font-size:12px;color:#9d3c17;text-decoration:underline;min-height:35px}
+#clothing-app #wearly-camera-status{font-size:12px;color:#5d5048;max-width:240px;line-height:1.4}
+@media(max-width:899px){#clothing-app .camera-frame{height:clamp(210px,42dvh,390px)}}
