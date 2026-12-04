@@ -11,9 +11,9 @@
 
 
 
-<link rel="stylesheet" href="{% static 'css/wearly-profile-v4.css' %}?v=4">
-    <script src="{% static 'js/wearly-dialogs-v4.js' %}?v=4" defer></script>
-    <script src="{% static 'js/wearly-profile-v4.js' %}?v=4" defer></script>
+    <link rel="stylesheet" href="{% static 'css/wearly-profile-v5.css' %}?v=5">
+    <script src="{% static 'js/wearly-dialogs-v5.js' %}?v=5" defer></script>
+    <script src="{% static 'js/wearly-profile-v5.js' %}?v=5" defer></script>
     {% include "shared/mobile_head.html" %}</head>
 <body>
     {% include 'clothing/icons.html' %}
@@ -28,17 +28,16 @@
         {% if messages %}<div class="profile-messages" role="status">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
         <div class="profile-layout">
             <section class="profile-identity">
-                <div class="character-wrap wearly-v4-card" data-studio-url="{% static 'wearly-studio-v4/index.html' %}">
+                <div class="character-wrap wearly-v4-card" data-studio-url="{% static 'wearly-studio-v5/index.html' %}">
                     <div class="character-stage" aria-label="Your character"><p class="wearly-card-status" role="status">Loading character…</p></div>
                     <div class="wearly-card-left">
                         <button type="button" class="face-thumb" {% if is_guest or not request.user.is_authenticated %}disabled aria-label="Profile photo"{% else %}aria-label="Edit profile photo or portrait pose"{% endif %}><img alt="" hidden><span class="wearly-photo-initial">{% if is_guest %}G{% else %}{{ profile.display_name|default:'W'|first|upper }}{% endif %}</span>{% if not is_guest and request.user.is_authenticated %}<span class="wearly-photo-badge" aria-hidden="true">+</span>{% endif %}</button>
                         <h2 class="wearly-card-name">{% if is_guest %}Guest{% else %}{{ profile.display_name|default:'Your profile' }}{% endif %}</h2>
                         {% if profile.username and not is_guest %}<p class="wearly-card-handle">@{{ profile.username }}</p>{% endif %}
-                        {% if not is_guest %}<button type="button" class="wearly-card-profile" data-open="details-editor">Edit profile</button>{% endif %}
                     </div>
                     {% if not is_guest %}<button type="button" class="wearly-character-hit" data-wearly-edit aria-label="Edit character"></button><button type="button" class="character-edit" data-wearly-edit aria-label="Customize character"><svg><use href="#i-edit"/></svg></button>{% endif %}
                 </div>
-                {% if not is_guest %}<div class="wearly-about"><h3>About</h3><p>{{ profile.bio|default:'Add a little about yourself.' }}</p><button type="button" data-open="details-editor" aria-label="Edit about">Edit</button></div>{% endif %}
+                {% if not is_guest %}<div class="wearly-about"><h3>About</h3><p>{{ profile.bio|default:'Add a little about yourself.' }}</p><button type="button" data-open="details-editor" aria-label="Edit profile details">Edit</button></div>{% endif %}
                 {% if is_guest %}<a class="profile-secondary full guest-convert" href="{% url 'register' %}">Create account</a>{% endif %}
             </section>
             <section class="profile-content" id="wearly-profile-sections">
