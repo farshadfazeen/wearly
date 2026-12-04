@@ -55,7 +55,19 @@ def profile_view(request):
     collections = Collection.objects.filter(owner_key=key).prefetch_related(Prefetch('items', queryset=items)) if key else Collection.objects.none()
     google = SocialAccount.objects.filter(user=request.user, provider='google').first() if request.user.is_authenticated else None
     google_email = (google.extra_data.get('email') or request.user.email) if google else ''
+    # wearly-plus-v1: derive statistics from this wardrobe's recorded activity.
+    from datetime import timedelta
+    from .wardrobe_views import today
+    wear_dates = set(WearEvent.objects.filter(item__owner_key=key).values_list('date', flat=True)) if key else set()
+    day = today()
+    if day not in wear_dates:
+        day -= timedelta(days=1)
+    wear_streak = 0
+    while day in wear_dates:
+        wear_streak += 1
+        day -= timedelta(days=1)
     response = render(request, 'clothing/profile/index.html', {**context, 'profile': profile, 'tab': tab,
+        'plus_laundry_count': items.filter(in_laundry=True).count(), 'plus_wear_streak': wear_streak,
         'pieces': items, 'piece_count': items.count(), 'outfit_count': outfits.count(), 'totals': totals,
         'wear_count': WearEvent.objects.filter(item__owner_key=key).count() if key else 0,
         'favourite_items': items.filter(favourite=True), 'favourite_outfits': outfits.filter(favourite=True),

@@ -294,6 +294,7 @@ async function savePhoto(event) {
         data.append('image', compact, filename);
         await readResponse(await fetch(app.dataset.save, { method: 'POST', headers: { 'X-CSRFToken': csrfToken() }, body: data }));
         clearPhoto();
+        if (window.WearlyUploadPlus?.next()) return; // wearly-plus-v1
         window.location.assign(app.dataset.wardrobe);
     } catch (error) {
         showError(error.message);

@@ -9,6 +9,9 @@
     <link rel="stylesheet" href="{% static 'css/clothing.css' %}?v=final2">
     <link rel="stylesheet" href="{% static 'css/profile.css' %}?v=final2">
     <script src="{% static 'js/profile.js' %}?v=final2" defer></script>
+
+    <link rel="stylesheet" href="{% static 'css/wearly-plus.css' %}?v=wearly-plus-v1">
+    <script src="{% static 'js/wearly-plus.js' %}?v=wearly-plus-v1" defer></script>
 {% include "shared/mobile_head.html" %}</head>
 <body>
     {% include 'clothing/icons.html' %}
@@ -18,7 +21,7 @@
         <symbol id="p-folder" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
         <symbol id="p-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
     </defs></svg>
-    <main class="profile-shell">
+    <main class="profile-shell" {% if request.user.is_authenticated and not is_guest %}data-wearly-account="{{ request.user.pk }}"{% endif %} data-wearly-favorites="{{ favourite_items.count }}" data-wearly-laundry="{{ plus_laundry_count }}" data-wearly-streak="{{ plus_wear_streak }}">
         <header class="profile-header"><a class="profile-round" href="{% url 'wardrobe' %}" aria-label="Back to wardrobe"><svg><use href="#i-back"/></svg></a><h1>My Profile</h1><a class="profile-round" href="{% url 'profile' %}?tab=settings" aria-label="Settings"><svg><use href="#p-settings"/></svg></a></header>
         {% if messages %}<div class="profile-messages" role="status">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
         <div class="profile-layout">

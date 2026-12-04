@@ -90,7 +90,7 @@ def save_outfit(request):
     with transaction.atomic():
         outfit = get_object_or_404(Outfit.objects.filter(owner_key=key), pk=outfit_id) if outfit_id.isdigit() else Outfit(owner_key=key)
         outfit.name = name
-        outfit.occasion = clean_choice(request.POST.get('occasion'), OCCASIONS)
+        outfit.occasion = (' '.join(request.POST.get('occasion', '').split())[:40] if request.POST.get('source') == 'stylist' else clean_choice(request.POST.get('occasion'), OCCASIONS))
         outfit.style = clean_choice(request.POST.get('style'), STYLES)
         outfit.weather = clean_choice(request.POST.get('weather'), WEATHER)
         outfit.save()
@@ -196,7 +196,9 @@ def plan_action(request, plan_id):
 def stylist(request):
     key = owner_key(request)
     data = request.POST if request.method == 'POST' else request.GET
-    occasion = clean_choice(data.get('occasion'), OCCASIONS) or OCCASIONS[0]
+    # wearly-plus-v1: allow a bounded user-defined stylist occasion.
+    custom_occasion = ' '.join(data.get('custom_occasion', '').split())[:40]
+    occasion = custom_occasion or clean_choice(data.get('occasion'), OCCASIONS) or OCCASIONS[0]
     style = clean_choice(data.get('style'), STYLES) or STYLES[0]
     weather = clean_choice(data.get('weather'), WEATHER) or WEATHER[0]
     anchor = data.get('anchor', '')
@@ -212,5 +214,5 @@ def stylist(request):
                 error = 'Add a matching top and bottom, or a complete suit, to create a look.'
     return page(request, 'stylist.html', {'tab': 'stylist', 'garments': available, 'occasions': OCCASIONS,
         'styles': STYLES, 'weather_options': WEATHER, 'occasion': occasion, 'style': style, 'weather': weather,
-        'anchor': anchor, 'results': results, 'generated': generated, 'visual_used': visual_used, 'error': error})
+        'anchor': anchor, 'results': results, 'generated': generated, 'visual_used': visual_used, 'error': error, 'custom_occasion': custom_occasion})
 
