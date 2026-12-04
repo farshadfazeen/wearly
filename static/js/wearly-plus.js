@@ -7,60 +7,75 @@
     const profile = $('.profile-shell');
     if (profile) {
         const content = $('.profile-content');
-        const identity = $('.profile-identity');
         const wrap = $('.character-wrap');
-        const face = $('.face-thumb');
-        if (wrap && face) wrap.append(face);
-        const edit = $('.character-edit');
-        if (edit) { edit.setAttribute('aria-label', 'Customize character'); edit.title = 'Customize character'; }
-        const scrollKey = 'wearly:profile-scroll';
+        const stage = $('.character-stage', wrap || profile);
+        const photo = $('.face-thumb', wrap || profile);
+        const original = $('#avatar-form');
+        const account = profile.dataset.wearlyAccount || '';
+        const editable = Boolean(account && original);
         const tabs = $('.profile-tabs');
         const current = new URL(location.href).searchParams.get('tab') || 'pieces';
-        const scrollToTabs = (offset = 0) => { if (!content) return; const top = content.getBoundingClientRect().top + window.scrollY + offset; window.scrollTo(0, Math.max(0, top)); };
+        const scrollKey = 'wearly:profile-scroll';
+        const scrollToTabs = () => { if(content) window.scrollTo(0, Math.max(0, content.getBoundingClientRect().top + window.scrollY - 12)); };
         if (tabs) tabs.addEventListener('click', event => {
             const link = event.target.closest('a'); if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
-            try { sessionStorage.setItem(scrollKey, JSON.stringify({tab: new URL(link.href).searchParams.get('tab'), offset: -14})); } catch {}
+            try { sessionStorage.setItem(scrollKey, new URL(link.href).searchParams.get('tab') || 'pieces'); } catch {}
         });
-        const restore = () => { try { const raw = sessionStorage.getItem(scrollKey); sessionStorage.removeItem(scrollKey); const saved = raw && JSON.parse(raw); if (current === 'settings') scrollToTabs(-14); else if (saved?.tab === current) scrollToTabs(saved.offset); } catch { if (current === 'settings') scrollToTabs(-14); } };
-        requestAnimationFrame(() => requestAnimationFrame(restore));
-        const account = profile.dataset.wearlyAccount;
-        const original = $('#avatar-form');
-        if (!account || !original || !wrap || !identity || typeof HTMLDialogElement === 'undefined') return;
-        const summary = $('.profile-summary');
-        const stat = (number, label) => { const node = make('div'); node.append(make('strong','',String(number)), make('span','',label)); return node; };
-        const favoriteCount = profile.dataset.wearlyFavorites;
-        const laundryCount = profile.dataset.wearlyLaundry;
-        const wearStreak = profile.dataset.wearlyStreak;
-        if (summary) { if (favoriteCount !== undefined) summary.append(stat(favoriteCount,'Favourites')); if (laundryCount !== undefined) summary.append(stat(laundryCount,'Laundry')); if (wearStreak !== undefined) summary.append(stat(wearStreak,'Day wear streak')); }
-        const stage = $('.character-stage', wrap);
-        const card = make('iframe','wearly-3d-card'); card.title = 'Your 3D character';
-        const cardURL = new URL(root); cardURL.searchParams.set('account',account); cardURL.searchParams.set('mode','card');
-        if (stage) { card.src = cardURL.href; stage.append(card); }
-        const dialog = make('dialog','wearly-studio-dialog');
-        const header = make('header'); const label = make('strong','','Character Studio'); const close = make('button','wearly-plus-close','×'); close.type='button'; close.setAttribute('aria-label','Close character studio'); header.append(label,close);
-        const frame = make('iframe'); frame.title='Edit your character: pose, background and appearance';
-        dialog.append(header,frame); document.body.append(dialog); close.onclick=()=>dialog.close();
-        let seed = {}; for (const [k,v] of new FormData(original)) if(k !== 'csrfmiddlewaretoken' && k !== 'action') seed[k]=v;
-        function openStudio(){ if(dialog.open)return; const url=new URL(root); url.searchParams.set('account',account); frame.src=url.href; dialog.showModal(); }
-        dialog.addEventListener('close',()=>{frame.removeAttribute('src');if(card.contentWindow)card.contentWindow.postMessage({type:'wearly:refresh'},location.origin)});
-        document.addEventListener('click',event=>{const trigger=event.target.closest('[data-open="avatar-editor"]');if(!trigger||trigger.disabled)return;event.preventDefault();event.stopImmediatePropagation();openStudio()},true);
-        if(stage)stage.addEventListener('click',event=>{if(!event.target.closest('a,button,iframe'))openStudio()});
+        requestAnimationFrame(() => requestAnimationFrame(() => { let saved; try { saved = sessionStorage.getItem(scrollKey); sessionStorage.removeItem(scrollKey); } catch {} if (current === 'settings' || saved === current) scrollToTabs(); }));
+        if (!wrap || !stage) return;
+        const status = $('.wearly-card-status', stage);
+        const card = make('iframe','wearly-3d-card'); card.title = 'Your 3D character'; card.tabIndex = -1;
+        const cardURL = new URL(root); cardURL.searchParams.set('v','2'); cardURL.searchParams.set('account',account || 'guest-preview'); cardURL.searchParams.set('mode','card');
+        const seed = {}; if(original) for (const [k,v] of new FormData(original)) if(k !== 'csrfmiddlewaretoken' && k !== 'action') seed[k]=v;
+        let editor = null, frame = null, timer = null, suspended = false;
+        function setStatus(message){if(status){status.textContent=message;status.hidden=!message;}}
+        function loadCard(){card.dataset.ready='false';setStatus('Loading your character…');card.src=cardURL.href;clearTimeout(timer);timer=setTimeout(()=>{if(card.dataset.ready!=='true')setStatus('3D unavailable. Tap edit to retry.');},12000);}
+        stage.append(card);loadCard();
+        function lockPage(){document.documentElement.classList.add('wearly-modal-open');}
+        function unlockPage(){if(!document.querySelector('dialog[open].wearly-studio-dialog, dialog[open].wearly-profile-photo-dialog'))document.documentElement.classList.remove('wearly-modal-open');}
+        function syncViewport(){if(!editor?.open)return;const height=window.visualViewport?.height||window.innerHeight;editor.style.setProperty('--wearly-viewport',`${Math.round(height)}px`);}
+        if(editable && typeof HTMLDialogElement !== 'undefined'){
+            editor=make('dialog','wearly-studio-dialog');editor.setAttribute('aria-label','Character Studio');
+            const header=make('header');header.append(make('strong','','Character Studio'));
+            const close=make('button','wearly-plus-close','×');close.type='button';close.setAttribute('aria-label','Close character studio');header.append(close);
+            frame=make('iframe');frame.title='Character customization';editor.append(header,frame);document.body.append(editor);
+            close.onclick=()=>editor.close();
+            editor.addEventListener('close',()=>{frame.src='about:blank';suspended=false;unlockPage();loadCard();});
+            window.addEventListener('resize',syncViewport);window.visualViewport?.addEventListener('resize',syncViewport);
+        }
+        function openStudio(){if(!editor||editor.open)return;suspended=true;clearTimeout(timer);card.dataset.ready='false';card.src='about:blank';setStatus('Character Studio open');const url=new URL(root);url.searchParams.set('v','2');url.searchParams.set('account',account);frame.src=url.href;editor.showModal();lockPage();syncViewport();}
+        if(editable){
+            document.addEventListener('click',event=>{const trigger=event.target.closest('[data-open="avatar-editor"]');if(!trigger||trigger.disabled)return;event.preventDefault();event.stopImmediatePropagation();openStudio();},true);
+            stage.addEventListener('click',event=>{if(!event.target.closest('a,button,iframe'))openStudio();});
+        }
         window.addEventListener('message',event=>{
             if(event.origin!==location.origin||!event.data)return;
-            const fromCard=event.source===card.contentWindow,fromEditor=event.source===frame.contentWindow;if(!fromCard&&!fromEditor)return;
-            if(event.data.type==='wearly:ready'){event.source.postMessage({type:'wearly:seed',state:seed},location.origin);if(fromCard)card.dataset.ready='true'}
-            if(event.data.type==='wearly:unavailable'){if(fromCard)card.dataset.ready='false';if(fromEditor){dialog.close();const legacy=$('#avatar-editor');if(legacy&&!legacy.open)legacy.showModal()}}
+            const fromCard=event.source===card.contentWindow,fromEditor=frame&&event.source===frame.contentWindow;if(!fromCard&&!fromEditor)return;
+            if(fromCard&&suspended)return;
+            if(event.data.type==='wearly:hello')event.source.postMessage({type:'wearly:seed',state:seed},location.origin);
+            if(event.data.type==='wearly:ready'&&fromCard){clearTimeout(timer);card.dataset.ready='true';setStatus('');}
+            if(event.data.type==='wearly:unavailable'&&fromCard){clearTimeout(timer);card.dataset.ready='false';setStatus('3D unavailable on this device.');}
             if(event.data.type==='wearly:edit'&&fromCard)openStudio();
-            if(event.data.type==='wearly:saved'&&fromEditor){
-                const next=event.data.state||{};
-                // Send only server-supported legacy options. New 3D fields remain local.
-                for(const input of original.querySelectorAll('input[type=radio]'))if(next[input.name]===input.value)input.checked=true;
-                dialog.close();if(original.reportValidity())original.requestSubmit();
-            }
+            if(event.data.type==='wearly:saved'&&fromEditor&&original){const next=event.data.state||{};for(const input of original.querySelectorAll('input[type=radio]'))if(next[input.name]===input.value)input.checked=true;editor.close();if(original.reportValidity())original.requestSubmit();}
         });
-        // Reset only this account's local studio settings if the existing reset is submitted.
-        const reset = [...document.querySelectorAll('form')].find(f=>f.querySelector('input[name=action][value=reset_avatar]'));
-        if(reset)reset.addEventListener('submit',e=>{if(e.defaultPrevented)return;try{localStorage.removeItem('wearly-char:'+account);localStorage.removeItem('wearly-char:'+account+':background')}catch{}});
+        if(editable&&photo&&typeof HTMLDialogElement!=='undefined'){
+            const photoKey='wearly-profile-photo:'+account;
+            const image=$('img',photo),placeholder=$('.wearly-photo-initial',photo);
+            function showPhoto(value){if(image){image.hidden=!value;if(value)image.src=value;else image.removeAttribute('src');}if(placeholder)placeholder.hidden=Boolean(value);}
+            try{showPhoto(localStorage.getItem(photoKey)||'');}catch{}
+            const dialog=make('dialog','wearly-profile-photo-dialog');dialog.setAttribute('aria-label','Edit profile photo');
+            const title=make('h2','','Profile photo'),preview=make('img','wearly-photo-preview');preview.alt='Profile photo preview';preview.hidden=true;
+            const picker=make('input');picker.type='file';picker.accept='image/*';picker.setAttribute('aria-label','Choose a profile photo');
+            const note=make('p','','Choose a photo from your library. It is saved on this device only.');const error=make('p','wearly-photo-error');error.setAttribute('role','status');
+            const footer=make('footer');const remove=make('button','wearly-photo-secondary','Remove'),cancel=make('button','wearly-photo-secondary','Cancel'),save=make('button','wearly-photo-save','Save photo');for(const b of [remove,cancel,save])b.type='button';footer.append(remove,cancel,save);dialog.append(title,preview,picker,note,error,footer);document.body.append(dialog);
+            let pending='',generation=0;
+            function previewPhoto(value){pending=value;preview.hidden=!value;if(value)preview.src=value;else preview.removeAttribute('src');}
+            photo.addEventListener('click',()=>{generation++;picker.value='';error.textContent='';try{previewPhoto(localStorage.getItem(photoKey)||'');}catch{previewPhoto('');}save.disabled=false;dialog.showModal();lockPage();});
+            picker.addEventListener('change',async()=>{const file=picker.files?.[0];if(!file)return;const token=++generation;save.disabled=true;error.textContent='';const url=URL.createObjectURL(file);try{const img=new Image();img.src=url;await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;if(img.complete&&img.naturalWidth)resolve();});if(token!==generation||!dialog.open)return;const canvas=document.createElement('canvas');canvas.width=canvas.height=480;const side=Math.min(img.naturalWidth,img.naturalHeight);canvas.getContext('2d').drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,480,480);previewPhoto(canvas.toDataURL('image/jpeg',.86));}catch{if(token===generation)error.textContent='Unable to open this image. Try a JPEG or PNG.';}finally{URL.revokeObjectURL(url);if(token===generation)save.disabled=false;}});
+            remove.onclick=()=>{generation++;picker.value='';previewPhoto('');save.disabled=false;};cancel.onclick=()=>dialog.close();save.onclick=()=>{try{if(pending)localStorage.setItem(photoKey,pending);else localStorage.removeItem(photoKey);showPhoto(pending);dialog.close();}catch{error.textContent='Could not save the photo. Browser storage may be full.';}};dialog.addEventListener('close',()=>{generation++;unlockPage();});
+        }
+        const reset=[...document.querySelectorAll('form')].find(f=>f.querySelector('input[name=action][value=reset_avatar]'));
+        if(reset&&account)reset.addEventListener('submit',e=>{if(e.defaultPrevented)return;try{localStorage.removeItem('wearly-char:'+account);localStorage.removeItem('wearly-char:'+account+':background');}catch{}});
     }
     const shortcuts = $('.wardrobe-shell > .wardrobe-collection-bar');
     const category = $('.wardrobe-shell > .category-scroll');
