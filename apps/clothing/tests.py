@@ -1,5 +1,4 @@
 """Exercise upload, validation, ownership and wardrobe integration."""
-from django.conf import settings
 from django.test import override_settings
 from io import BytesIO
 from unittest.mock import patch
@@ -18,11 +17,14 @@ def image_file():
     return SimpleUploadedFile('shirt.png', buffer.getvalue(), content_type='image/png')
 
 
-@override_settings(MIDDLEWARE=[entry for entry in settings.MIDDLEWARE if entry != "config.demo_access.DemoAccessMiddleware"])
+@override_settings(WEARLY_DEMO_ENABLED=False)
 class ClothingTests(TestCase):
     def setUp(self):
         self.client = Client(enforce_csrf_checks=True)
-        self.client.get(reverse('add_clothing'))
+        self.client.get(reverse('login'))
+        token = self.client.cookies['csrftoken'].value
+        self.assertEqual(self.client.post(reverse('start_guest'), HTTP_X_CSRFTOKEN=token).status_code, 302)
+        self.assertEqual(self.client.get(reverse('add_clothing')).status_code, 200)
         self.token = self.client.cookies['csrftoken'].value
 
     def upload(self, **changes):
@@ -44,7 +46,7 @@ class ClothingTests(TestCase):
         url = reverse('clothing_image', args=[item.pk])
         self.assertEqual(self.client.get(url).status_code, 200)
         other = Client()
-        other.get(reverse('add_clothing'))
+        self.assertEqual(other.post(reverse('start_guest')).status_code, 302)
         self.assertNotContains(other.get(reverse('wardrobe')), 'Navy T-shirt')
         self.assertEqual(other.get(url).status_code, 404)
 
@@ -73,10 +75,15 @@ class ClothingTests(TestCase):
         etag = response['ETag']
         self.assertEqual(self.client.get(url, HTTP_IF_NONE_MATCH=etag).status_code, 304)
         other = Client()
-        other.get(reverse('add_clothing'))
+        self.assertEqual(other.post(reverse('start_guest')).status_code, 302)
         self.assertEqual(other.get(url, HTTP_IF_NONE_MATCH=etag).status_code, 404)
         item.image = image_file().read()
         item.save(update_fields=['image'])
         previous = self.client.get(url, HTTP_IF_NONE_MATCH=etag)
         self.assertEqual(previous.status_code, 200)
         self.assertEqual(previous['Content-Type'], 'image/png')
+
+    def test_unauthenticated_upload_rejected(self):
+        other = Client()
+        self.assertEqual(other.post(reverse('save_clothing'), {'image': image_file()}).status_code, 401)
+        self.assertFalse(ClothingItem.objects.exists())

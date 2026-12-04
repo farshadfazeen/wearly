@@ -1,0 +1,31 @@
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; }
+button, a, label, input, select, textarea, [role="button"] { touch-action: manipulation; }
+@media (pointer: coarse), (max-width: 767px) {
+    html { touch-action: manipulation; }
+    body { min-height: 100vh; min-height: 100dvh; overflow-x: clip; }
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]), textarea, select { font-size: max(16px, 1em) !important; scroll-margin-block: 20px; }
+    .wardrobe-shell { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+    .app-nav { bottom: 0; }
+    html:has(.app-nav) { scroll-padding-bottom: calc(var(--nav-height, 78px) + env(safe-area-inset-bottom) + 20px); }
+    dialog:not(.wearly-rotate) { max-width: calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right)); max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px); overscroll-behavior: contain; }
+    .delete-card { margin-top: max(12px, env(safe-area-inset-top)); margin-bottom: max(12px, env(safe-area-inset-bottom)); }
+}
+@media (display-mode: standalone) {
+    html { background: #fefefe; }
+}
+html.wearly-portrait-required { overflow: hidden; }
+html.wearly-portrait-required body { overflow: hidden; }
+.wearly-rotate:not([open]) { display: none; }
+.wearly-rotate[open] {
+    position: fixed; inset: 0; z-index: 2147483647; width: 100%; height: 100%; max-width: none; max-height: none;
+    border: 0; margin: 0; padding: max(12px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+    box-sizing: border-box; background: #fefefe; color: #101010; display: grid; place-items: center; text-align: center; overflow: auto;
+    font: 16px/1.5 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+.wearly-rotate::backdrop { background: #fefefe; }
+.wearly-rotate__inner { width: min(100%, 360px); margin: auto; display: grid; justify-items: center; gap: 10px; }
+.wearly-rotate__icon { width: 58px; height: 58px; padding: 13px; border-radius: 20px; background: #fff0e9; color: #f24a08; }
+.wearly-rotate h2 { font-size: clamp(19px, 4vw, 26px); line-height: 1.2; margin: 0; font-weight: 800; }
+.wearly-rotate p { margin: 0; font-size: 14px; color: #666; }
+.wearly-rotate__brand { font-size: 14px; font-weight: 800; color: #f24a08; letter-spacing: .03em; }

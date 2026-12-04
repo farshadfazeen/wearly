@@ -142,7 +142,7 @@ dialog::backdrop { background: #0007; }
 .recommendation-form { padding-top: 12px; }
 .result-caption { margin-bottom: 12px; }
 @media (max-width: 370px) { .saved-outfit-grid { grid-template-columns: 1fr; } .outfit-tabs a { font-size: 11px; } .day { min-height: 39px; } .calendar-card { padding: 12px 7px; } }
-@media (min-width: 900px) {
+@media (min-width: 900px) and (min-height: 601px), (min-width: 900px) and (pointer: fine) {
     .outfit-shell { margin-left: 212px; max-width: 1430px; width: calc(100% - 212px); padding: 34px clamp(25px, 4vw, 65px) 55px; }
     .outfit-header h1 { text-align: left; font-size: 27px; }
     .outfit-tabs { max-width: 520px; }

@@ -119,7 +119,7 @@ h1, h2, p { margin: 0; }
 .empty > svg { width: 48px; height: 48px; color: var(--orange); }
 .empty p { color: var(--muted); font-size: 13px; }
 .wardrobe-add { margin: 22px 0; }
-@media (min-width: 900px) {
+@media (min-width: 900px) and (min-height: 601px), (min-width: 900px) and (pointer: fine) {
     .app-nav { width: 212px; height: 100dvh; padding: 34px 18px; border: 0; border-right: 1px solid var(--line); box-shadow: none; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 9px; }
     .nav-brand { display: block; font-size: 29px; font-weight: 850; padding: 0 13px 35px; }
     .nav-brand span { color: var(--orange); }

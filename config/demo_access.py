@@ -5,6 +5,7 @@ from secrets import compare_digest
 from django.conf import settings
 from django.http import JsonResponse
 from django.shortcuts import redirect
+from .guest_access import guest_signed_in
 
 SESSION_KEY = 'wearly_demo_access'
 APP_ROOTS = ('/home/', '/add/', '/wardrobe/', '/outfits/', '/profile/')
@@ -31,11 +32,12 @@ class DemoAccessMiddleware:
 
     def __call__(self, request):
         if request.path_info.startswith(APP_ROOTS):
-            if not (request.user.is_authenticated or demo_signed_in(request)):
+            if not (request.user.is_authenticated or demo_signed_in(request) or guest_signed_in(request)):
                 if request.method not in ('GET', 'HEAD'):
                     return JsonResponse({'error': 'Please log in again.'}, status=401)
                 return redirect('login')
         response = self.get_response(request)
         if request.path_info.startswith(APP_ROOTS):
-            response['Cache-Control'] = 'private, no-store'
+            if not request.path_info.startswith('/wardrobe/image/'):
+                response['Cache-Control'] = 'private, no-store'
         return response

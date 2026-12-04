@@ -108,7 +108,7 @@ p { margin: 0; line-height: 1.55; }
 @keyframes smoke { from { opacity: 0; transform: translateX(35%) rotate(-70deg) scale(.7); } to { opacity: 1; transform: rotate(270deg) scale(1); } }
 
 /* Desktop uses a common navigation width and identical top alignment. */
-@media (min-width: 800px) {
+@media (min-width: 800px) and (min-height: 601px), (min-width: 800px) and (pointer: fine) {
     .screen {
         padding: 32px max(48px, calc((100vw - 1200px) / 2));
     }

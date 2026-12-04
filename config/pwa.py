@@ -6,7 +6,7 @@ from django.views.decorators.http import require_GET
 @require_GET
 def manifest(request):
     return JsonResponse({'name': 'Wearly', 'short_name': 'Wearly', 'id': '/', 'start_url': '/', 'scope': '/',
-                         'display': 'standalone', 'background_color': '#FEFEFE', 'theme_color': '#F24A08',
+                         'display': 'standalone', 'orientation': 'portrait-primary', 'background_color': '#FEFEFE', 'theme_color': '#F24A08',
                          'icons': [{'src': static(f'branding/icon-{size}.png'), 'sizes': f'{size}x{size}', 'type': 'image/png', 'purpose': 'any'} for size in (192, 512)]}, content_type='application/manifest+json')
 
 @require_GET

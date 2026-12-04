@@ -10,9 +10,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'css/authentication.css' %}?v=2">
-    <script src="{% static 'js/authentication.js' %}?v=2" defer></script>
-<link rel="manifest" href="{% url 'manifest' %}"><link rel="apple-touch-icon" href="{% static 'branding/icon-192.png' %}"><script src="{% static 'js/pwa.js' %}" defer></script></head>
+    <link rel="stylesheet" href="{% static 'css/authentication.css' %}?v=20261204">
+    <script src="{% static 'js/authentication.js' %}?v=3" defer></script>
+{% include "shared/mobile_head.html" %}</head>
 <body>
 <main class="auth-layout" data-screen="{{ screen }}" data-welcome-url="{% url 'welcome' %}" data-login-url="{% url 'login' %}" data-register-url="{% url 'register' %}" data-reset-url="{% url 'reset_password' %}">
     <aside class="visual" aria-label="Wearly introduction">
@@ -25,6 +25,7 @@
         <div class="visual-copy" data-copy="register"><p class="eyebrow">MAKE IT YOURS</p><h1>A new way<br>to get dressed.</h1><p>Build your wardrobe. Discover your style.</p></div>
         <div class="visual-copy" data-copy="reset"><p class="eyebrow">BACK TO YOUR STYLE</p><h1>Pick up where<br>you left off.</h1><p>A fresh start for your Wearly account.</p></div>
         <div class="welcome-actions"><a class="primary" href="{% url 'login' %}" data-nav="login">Log in</a><a class="outline-light" href="{% url 'register' %}" data-nav="register">Create account</a></div>
+        <form class="welcome-guest" method="post" action="{% url 'start_guest' %}">{% csrf_token %}<button class="outline-light" type="submit">Continue as Guest</button></form>
     </aside>
     <div class="form-area">
         <div class="form-shell">

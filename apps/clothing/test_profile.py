@@ -1,21 +1,19 @@
 """Profile ownership, avatar settings and outfit integration tests."""
-from django.conf import settings
 from django.test import override_settings
-from django.core import signing
 from django.test import Client, TestCase
 from django.urls import reverse
 
 from .character import CHOICES, character_context
 from .models import CharacterSelection, ClothingItem, Outfit, OutfitPlan, PersonalProfile
-from .views import COOKIE, SALT
+from config.guest_access import GUEST_KEY
 from .wardrobe_views import today
 
 
-@override_settings(MIDDLEWARE=[entry for entry in settings.MIDDLEWARE if entry != "config.demo_access.DemoAccessMiddleware"])
+@override_settings(WEARLY_DEMO_ENABLED=False)
 class ProfileTests(TestCase):
     def setUp(self):
-        self.key = 'profile-test-owner'
-        self.client.cookies[COOKIE] = signing.dumps(self.key, salt=SALT)
+        self.assertEqual(self.client.post(reverse('start_guest')).status_code, 302)
+        self.key = self.client.session[GUEST_KEY]
         self.item = ClothingItem.objects.create(owner_key=self.key, name='Blue shirt', category='Tops', subcategory='Shirt', primary_color='Blue', image=b'png', favourite=True)
         self.look = Outfit.objects.create(owner_key=self.key, name='My look')
         self.look.items.add(self.item)
@@ -23,11 +21,15 @@ class ProfileTests(TestCase):
         self.other_item = ClothingItem.objects.create(owner_key='other', name='Other shirt', category='Tops', primary_color='Black', image=b'png')
         self.other.items.add(self.other_item)
 
-    def test_profile_page_and_cookie(self):
+    def test_profile_page_and_guest_session(self):
         response = self.client.get(reverse('profile'))
         self.assertContains(response, 'Blue shirt')
         self.assertNotContains(response, 'Other shirt')
-        self.assertIn(COOKIE, Client().get(reverse('profile')).cookies)
+        other = Client()
+        self.assertRedirects(other.get(reverse('profile')), reverse('login'))
+        self.assertEqual(other.post(reverse('start_guest')).status_code, 302)
+        self.assertNotEqual(other.session[GUEST_KEY], self.key)
+        self.assertNotContains(other.get(reverse('profile')), 'Blue shirt')
 
     def test_avatar_preferences_and_validation(self):
         choices = {field: values[0] for field, values in CHOICES.items()}

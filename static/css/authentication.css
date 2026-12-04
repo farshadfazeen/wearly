@@ -63,7 +63,7 @@ form .primary { margin-top: 10px; }
 .notice { font-size: 12px; line-height: 1.5; padding: 12px; background: #FFF0E9; border-radius: 10px; color: #8B300E; }
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 @media (hover: hover) { .primary:hover { background: #D83F04; box-shadow: 0 7px 20px #F24A0825; transform: translateY(-2px); } .outline-light:hover { background: #FFFFFF35; } .social-buttons button:hover { border-color: var(--orange); background: #FFF5EF; transform: translateY(-2px); } .switch a:hover, .form-options a:hover { text-decoration: underline; } }
-@media (max-width: 767px) {
+@media (max-width: 767px), (max-height: 600px) and (pointer: coarse) {
     .auth-layout { display: block; padding: 0; }
     .visual { display: none; }
     [data-screen="welcome"] .visual { display: flex; position: relative; top: 0; height: auto; min-height: 100vh; min-height: 100dvh; border-radius: 0; padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); animation: rise .45s var(--ease) both; }
@@ -93,6 +93,10 @@ form .notice { margin: 0 0 6px; }
 .form-shell form p input { width: 100%; min-height: 49px; border: 1px solid #E0E0E0; border-radius: 12px; background: #F5F5F5; padding: 10px 14px; font-size: 16px; }
 .form-shell form p label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 13px; }
 .form-shell .helptext { display: block; margin-top: 7px; color: var(--muted); font-size: 12px; }
-@media (max-width: 767px) { .form-area { place-items: start center; } .form-shell { width: min(100%, 440px); } .form-options { flex-wrap: wrap; } .form-area input { scroll-margin-block: 24px; } }
+@media (max-width: 767px), (max-height: 600px) and (pointer: coarse) { .form-area { place-items: start center; } .form-shell { width: min(100%, 440px); } .form-options { flex-wrap: wrap; } .form-area input { scroll-margin-block: 24px; } }
 .form-shell form button[type="submit"]:not(.visibility):not(.social-buttons button) { min-height: 48px; border: 0; border-radius: 12px; background: var(--orange); color: #fff; font-weight: 700; padding: 12px; }
 .form-shell > p a { color: #C43B06; }
+
+.social-buttons{display:flex;flex-direction:column;gap:10px}.social-buttons form{width:100%}.social-buttons button{width:100%;justify-content:center;gap:10px;min-height:48px}.guest-note{font-size:12px;color:#808080;text-align:center;line-height:1.6;margin:12px 0}.welcome-guest{display:none}.auth-layout[data-screen="welcome"] .welcome-guest{display:block;margin-top:10px}.welcome-guest button{width:100%;cursor:pointer}
+
+.social-buttons form{flex:0 0 auto}.social-buttons button{display:flex}.welcome-guest button{min-height:48px;border-radius:12px;font:inherit;font-weight:700}.guest-note{max-width:340px;margin:12px auto}

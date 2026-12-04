@@ -3,7 +3,7 @@
 const app = document.getElementById('clothing-app');
 const el = (id) => document.getElementById(id);
 const categories = JSON.parse(el('category-data').textContent);
-const desktop = window.matchMedia('(min-width: 900px)');
+const desktop = window.matchMedia('(min-width: 900px) and (min-height: 601px), (min-width: 900px) and (pointer: fine)');
 const camera = el('camera');
 const form = el('details-form');
 const state = {
@@ -39,6 +39,10 @@ function showScreen(screen) {
     window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
+function portraitBlocked() {
+    return document.documentElement.classList.contains('wearly-portrait-required');
+}
+
 function stopCamera() {
     state.cameraVersion += 1;
     if (state.stream) state.stream.getTracks().forEach((track) => track.stop());
@@ -51,7 +55,7 @@ function stopCamera() {
 }
 
 async function startCamera() {
-    if (desktop.matches || state.screen !== 'capture' || document.hidden) return;
+    if (desktop.matches || portraitBlocked() || state.screen !== 'capture' || document.hidden) return;
     stopCamera();
     if (!navigator.mediaDevices?.getUserMedia) return;
     const version = state.cameraVersion;
@@ -60,7 +64,7 @@ async function startCamera() {
             audio: false,
             video: { facingMode: { ideal: state.facing }, width: { ideal: 1280 }, height: { ideal: 1280 } },
         });
-        if (version !== state.cameraVersion || state.screen !== 'capture' || desktop.matches || document.hidden) {
+        if (version !== state.cameraVersion || state.screen !== 'capture' || desktop.matches || portraitBlocked() || document.hidden) {
             stream.getTracks().forEach((track) => track.stop());
             return;
         }
@@ -338,6 +342,7 @@ drop.addEventListener('drop', (event) => {
     if (event.dataTransfer.files.length !== 1) showError('Choose one clothing photo at a time.');
     else processPhoto(event.dataTransfer.files[0]);
 });
+window.addEventListener('wearly:portrait', event => { if (event.detail.blocked) stopCamera(); else startCamera(); });
 desktop.addEventListener('change', () => { if (desktop.matches) stopCamera(); else startCamera(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) stopCamera(); else startCamera(); });
 window.addEventListener('pagehide', () => { stopCamera(); cancelProcessing(); });

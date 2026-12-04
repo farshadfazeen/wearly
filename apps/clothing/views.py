@@ -22,6 +22,13 @@ SALT = 'wearly.clothing.owner.v1'
 def owner_key(request):
     if getattr(request, 'user', None) is not None and request.user.is_authenticated:
         return f'user:{request.user.pk}'
+    from config.guest_access import guest_owner
+    guest = guest_owner(request)
+    if guest:
+        return guest
+    from config.demo_access import demo_signed_in
+    if not demo_signed_in(request):
+        return None
     try:
         return signing.loads(request.COOKIES.get(COOKIE, ''), salt=SALT, max_age=60 * 60 * 24 * 365)
     except signing.BadSignature:

@@ -18,6 +18,7 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from apps.clothing.models import PersonalProfile
+from .guest_access import guest_owner, guest_signed_in
 from .demo_access import SESSION_KEY, demo_signed_in, local_demo, valid_credentials
 
 logger = logging.getLogger(__name__)
@@ -48,7 +49,7 @@ def splash_view(request):
 
 @require_GET
 def start_view(request):
-    if signed_in(request):
+    if signed_in(request) or guest_signed_in(request):
         return redirect('home')
     return redirect('welcome' if request.COOKIES.get('wearly_onboarded') == '1' else 'onboarding')
 
@@ -82,7 +83,8 @@ def register_account(request):
             candidate.set_password(password)
             candidate.save(force_insert=True)
             EmailAddress.objects.create(user=candidate, email=email, primary=True, verified=False)
-            PersonalProfile.objects.create(owner_key=f'user:{candidate.pk}', display_name=name)
+            if not guest_owner(request):
+                PersonalProfile.objects.create(owner_key=f'user:{candidate.pk}', display_name=name)
     except IntegrityError as exc:
         raise ValidationError('Unable to create an account with this email.') from exc
     login(request, candidate, backend='django.contrib.auth.backends.ModelBackend')
@@ -163,7 +165,7 @@ def authentication_view(request, screen='welcome'):
             return redirect('login')
     response = render(request, 'accounts/authentication.html', {
         **artwork(), 'screen': screen, 'form_error': error, 'username': username, 'reset_sent': sent,
-        'providers': settings.SOCIALACCOUNT_PROVIDERS,
+        'providers': settings.SOCIALACCOUNT_PROVIDERS, 'guest_active': guest_signed_in(request),
         'register_name': request.POST.get('full_name', '') if screen == 'register' else '',
         'register_email': request.POST.get('email', '') if screen == 'register' else '',
         'reset_email': request.POST.get('email', '') if screen == 'reset' else '',
@@ -174,5 +176,7 @@ def authentication_view(request, screen='welcome'):
 
 @require_POST
 def logout_view(request):
+    if guest_signed_in(request):
+        return redirect('profile')
     logout(request)
     return redirect('login')

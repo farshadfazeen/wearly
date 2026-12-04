@@ -125,7 +125,7 @@
 .errorlist { list-style: none; color: #a32b17; font-size: 12px; margin: 0; padding: 0; }
 .wardrobe-toast { position: fixed; z-index: 50; bottom: calc(95px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); max-width: calc(100% - 30px); width: max-content; padding: 12px 18px; border-radius: 14px; background: #181818; color: white; font-size: 13px; box-shadow: 0 4px 20px #0002; }
 @media (max-width: 350px) { .wardrobe-shell { padding-left: 11px; padding-right: 11px; } .wardrobe-grid { column-gap: 7px; } .worn-control { font-size: 9px; } .collection-shortcut { padding: 8px; } }
-@media (min-width: 900px) {
+@media (min-width: 900px) and (min-height: 601px), (min-width: 900px) and (pointer: fine) {
     .wardrobe-shell { max-width: 1160px; margin-left: 220px; padding: 36px clamp(24px, 4vw, 52px) 40px; }
     .desktop-add { display: inline-flex; min-width: 155px; }
     .wardrobe-grid { grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 24px 16px; }
@@ -140,5 +140,5 @@
     .detail-image { position: sticky; top: 20px; height: clamp(270px, 56vh, 480px); }
     .wardrobe-toast { bottom: 26px; }
 }
-@media (min-width: 1440px) { .wardrobe-shell { margin-left: max(220px, calc((100% - 1160px + 220px) / 2)); } }
+@media (min-width: 1440px) and (min-height: 601px), (min-width: 1440px) and (pointer: fine) { .wardrobe-shell { margin-left: max(220px, calc((100% - 1160px + 220px) / 2)); } }
 @media (hover: hover) and (pointer: fine) { .garment-link:hover img { transform: scale(1.055); } .card-heart:hover, .circle-control:hover, .worn-control:hover, .toggle-row:hover, .collection-shortcut:hover, .laundry-shortcut:hover { background: #ffe9de; color: #a83206; } .category-chip:not(.active):hover { background: #f5f5f5; border-color: #f24a08; } }

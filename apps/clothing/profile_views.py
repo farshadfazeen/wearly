@@ -11,6 +11,10 @@ from django.urls import reverse
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
 
+from django.conf import settings
+from allauth.socialaccount.models import SocialAccount
+from config.guest_access import guest_signed_in
+
 from .character import CHOICES, EYES, HAIR, SKINS, character_context
 from .models import ClothingItem, Collection, Outfit, OutfitPlan, PersonalProfile, WearEvent
 from .views import COOKIE, SALT, owner_key
@@ -49,12 +53,16 @@ def profile_view(request):
     totals = list(items.exclude(purchase_price__isnull=True).values('currency').annotate(total=Sum('purchase_price')).order_by('currency'))
     totals.sort(key=lambda row: row['currency'] != profile.currency)
     collections = Collection.objects.filter(owner_key=key).prefetch_related(Prefetch('items', queryset=items)) if key else Collection.objects.none()
+    google = SocialAccount.objects.filter(user=request.user, provider='google').first() if request.user.is_authenticated else None
+    google_email = (google.extra_data.get('email') or request.user.email) if google else ''
     response = render(request, 'clothing/profile/index.html', {**context, 'profile': profile, 'tab': tab,
         'pieces': items, 'piece_count': items.count(), 'outfit_count': outfits.count(), 'totals': totals,
         'wear_count': WearEvent.objects.filter(item__owner_key=key).count() if key else 0,
         'favourite_items': items.filter(favourite=True), 'favourite_outfits': outfits.filter(favourite=True),
         'collections': collections, 'outfits': outfits, 'choices': CHOICES, 'skins': SKINS, 'hair_colors': HAIR,
-        'eye_colors': EYES, 'currencies': CURRENCIES})
+        'eye_colors': EYES, 'currencies': CURRENCIES, 'is_guest': guest_signed_in(request),
+        'google_connected': bool(google), 'google_email': google_email,
+        'google_available': bool(settings.SOCIALACCOUNT_PROVIDERS.get('google'))})
     if not key:
         response.set_cookie(COOKIE, signing.dumps(secrets.token_urlsafe(32), salt=SALT), max_age=31536000,
                             httponly=True, secure=request.is_secure(), samesite='Lax')

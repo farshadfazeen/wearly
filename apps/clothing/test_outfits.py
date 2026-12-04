@@ -1,29 +1,28 @@
-from django.conf import settings
 from django.test import override_settings
 from datetime import timedelta
 from unittest.mock import patch
 
-from django.core import signing
 from django.test import TestCase
 from django.urls import reverse
 
 from .models import CharacterSelection, ClothingItem, Outfit, OutfitPlan, WearEvent
 from .stylist import generate
-from .views import COOKIE, SALT
+from config.guest_access import GUEST_KEY
 from .wardrobe_views import today
 
 
-@override_settings(MIDDLEWARE=[entry for entry in settings.MIDDLEWARE if entry != "config.demo_access.DemoAccessMiddleware"])
+@override_settings(WEARLY_DEMO_ENABLED=False)
 class OutfitTests(TestCase):
     def setUp(self):
-        self.client.cookies[COOKIE] = signing.dumps('outfit-owner', salt=SALT)
+        self.assertEqual(self.client.post(reverse('start_guest')).status_code, 302)
+        self.key = self.client.session[GUEST_KEY]
         self.top = self.item('White shirt', 'Tops', 'Shirt', 'White')
         self.bottom = self.item('Blue jeans', 'Bottoms', 'Jeans', 'Blue')
         self.shoes = self.item('White sneakers', 'Footwear', 'Sneakers', 'White')
         self.foreign = self.item('Private top', 'Tops', 'T-shirt', 'Black', owner='another-owner')
 
-    def item(self, name, category, subtype, color, owner='outfit-owner'):
-        return ClothingItem.objects.create(owner_key=owner, name=name, category=category,
+    def item(self, name, category, subtype, color, owner=None):
+        return ClothingItem.objects.create(owner_key=owner or self.key, name=name, category=category,
             subcategory=subtype, primary_color=color, image=b'test')
 
     def save(self, **extra):
@@ -37,12 +36,12 @@ class OutfitTests(TestCase):
 
     def test_save_edit_and_favourite(self):
         self.assertEqual(self.save().status_code, 302)
-        outfit = Outfit.objects.get(owner_key='outfit-owner')
+        outfit = Outfit.objects.get(owner_key=self.key)
         self.assertEqual(outfit.items.count(), 2)
         self.save(outfit_id=outfit.pk, name='New name')
         outfit.refresh_from_db()
         self.assertEqual(outfit.name, 'New name')
-        self.assertFalse(CharacterSelection.objects.filter(owner_key='outfit-owner').exists())
+        self.assertFalse(CharacterSelection.objects.filter(owner_key=self.key).exists())
         self.client.post(reverse('outfit_action', args=[outfit.pk]), {'action': 'favourite'})
         outfit.refresh_from_db()
         self.assertTrue(outfit.favourite)
@@ -77,7 +76,7 @@ class OutfitTests(TestCase):
     def test_stylist_uses_owned_available_items(self):
         self.shoes.in_laundry = True
         self.shoes.save(update_fields=['in_laundry'])
-        looks, used = generate('outfit-owner', 'Everyday', 'Casual', 'Mild', self.top.pk, False)
+        looks, used = generate(self.key, 'Everyday', 'Casual', 'Mild', self.top.pk, False)
         self.assertFalse(used)
         self.assertTrue(looks)
         self.assertIn(self.top, looks[0])
@@ -89,7 +88,7 @@ class OutfitTests(TestCase):
 
     @patch('apps.clothing.stylist.visual_scores', return_value=({}, True))
     def test_visual_stylist_path(self, mocked):
-        looks, used = generate('outfit-owner', 'Everyday', 'Casual', 'Mild', use_visual=True)
+        looks, used = generate(self.key, 'Everyday', 'Casual', 'Mild', use_visual=True)
         self.assertTrue(used)
         self.assertTrue(looks)
         mocked.assert_called_once()

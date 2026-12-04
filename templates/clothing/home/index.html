@@ -10,11 +10,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'css/clothing.css' %}">
-    <link rel="stylesheet" href="{% static 'css/profile.css' %}">
-    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+    <link rel="stylesheet" href="{% static 'css/clothing.css' %}?v=20261204">
+    <link rel="stylesheet" href="{% static 'css/profile.css' %}?v=20261204">
+    <link rel="stylesheet" href="{% static 'css/home.css' %}?v=20261204">
     <script src="{% static 'js/home.js' %}" defer></script>
-<link rel="manifest" href="{% url 'manifest' %}"><link rel="apple-touch-icon" href="{% static 'branding/icon-192.png' %}"><script src="{% static 'js/pwa.js' %}" defer></script></head>
+{% include "shared/mobile_head.html" %}</head>
 <body>
     {% include 'clothing/icons.html' %}
     <svg class="icon-library" width="0" height="0" aria-hidden="true"><defs>

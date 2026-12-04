@@ -1,22 +1,21 @@
-from django.conf import settings
 from django.test import override_settings
 from datetime import timedelta
 
-from django.core import signing
 from django.test import TestCase
 from django.urls import reverse
 
 from .models import ClothingItem, Collection, WearEvent
-from .views import COOKIE, SALT
+from config.guest_access import GUEST_KEY
 from .wardrobe_views import today
 
 
-@override_settings(MIDDLEWARE=[entry for entry in settings.MIDDLEWARE if entry != "config.demo_access.DemoAccessMiddleware"])
+@override_settings(WEARLY_DEMO_ENABLED=False)
 class WardrobeTests(TestCase):
     def setUp(self):
-        self.client.cookies[COOKIE] = signing.dumps('test-owner', salt=SALT)
+        self.assertEqual(self.client.post(reverse('start_guest')).status_code, 302)
+        self.key = self.client.session[GUEST_KEY]
         self.item = ClothingItem.objects.create(
-            owner_key='test-owner', name='Black cotton T-shirt', category='Tops',
+            owner_key=self.key, name='Black cotton T-shirt', category='Tops',
             subcategory='T-shirt', primary_color='Black', brand='Nike', size='M',
             image=b'test-image', purchase_price=1000,
         )
