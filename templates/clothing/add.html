@@ -6,12 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#FEFEFE">
     <title>Add clothing | Wearly</title>
-    <link rel="icon" href="{% static 'branding/logo.png' %}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'css/clothing.css' %}?v=20261204">
-    <script src="{% static 'js/clothing.js' %}?v=20261204" defer></script>
+    <link rel="icon" href="{% static 'branding/icon-192.png' %}">
+    <link rel="stylesheet" href="{% static 'css/clothing.css' %}?v=final2">
+    <script src="{% static 'js/clothing.js' %}?v=final2" defer></script>
 {% include "shared/mobile_head.html" %}</head>
 <body>
     {% include 'clothing/icons.html' %}
@@ -53,7 +50,7 @@
                 <button type="button" id="desktop-gallery" class="primary"><svg><use href="#i-upload"/></svg>Choose photo</button>
                 <small>JPG, PNG or WebP · Up to 12 MB</small>
             </div>
-            <label class="upload-mode"><input type="checkbox" id="skip-ai"> <span>Fast upload <small>Enter clothing details manually, without AI processing.</small></span></label>
+            <label class="upload-mode"><input type="checkbox" id="skip-ai" checked> <span>Fast upload <small>Recommended for speed. Uncheck to try local AI processing.</small></span></label>
             <p class="capture-note" id="capture-note">For the cleanest result, photograph a single item against a plain background.</p>
         </section>
         <section id="processing-panel" class="processing-panel" hidden aria-live="polite">

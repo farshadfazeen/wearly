@@ -6,7 +6,7 @@
     --ease: cubic-bezier(.22, 1, .36, 1);
 }
 * { box-sizing: border-box; }
-body { margin: 0; color: var(--ink); background: var(--surface); font-family: 'Plus Jakarta Sans', Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+body { margin: 0; color: var(--ink); background: var(--surface); font-family: system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
 button, input { font: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
 a { color: inherit; text-decoration: none; }
@@ -100,3 +100,5 @@ form .notice { margin: 0 0 6px; }
 .social-buttons{display:flex;flex-direction:column;gap:10px}.social-buttons form{width:100%}.social-buttons button{width:100%;justify-content:center;gap:10px;min-height:48px}.guest-note{font-size:12px;color:#808080;text-align:center;line-height:1.6;margin:12px 0}.welcome-guest{display:none}.auth-layout[data-screen="welcome"] .welcome-guest{display:block;margin-top:10px}.welcome-guest button{width:100%;cursor:pointer}
 
 .social-buttons form{flex:0 0 auto}.social-buttons button{display:flex}.welcome-guest button{min-height:48px;border-radius:12px;font:inherit;font-weight:700}.guest-note{max-width:340px;margin:12px auto}
+
+.visual-image picture{display:block;width:100%;height:100%}.visual-copy,.panel{animation-duration:.16s!important}

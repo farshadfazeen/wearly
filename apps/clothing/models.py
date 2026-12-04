@@ -100,3 +100,8 @@ class PersonalProfile(models.Model):
     currency = models.CharField(max_length=3, default='LKR')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+
+class AccountRecovery(models.Model):
+    user = models.OneToOneField("auth.User", on_delete=models.CASCADE)
+    code_hash = models.CharField(max_length=256)

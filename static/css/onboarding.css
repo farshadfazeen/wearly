@@ -4,7 +4,7 @@
     --ink: #101010;
     --muted: #656565;
     --ease: cubic-bezier(.22, 1, .36, 1);
-    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    font-family: system-ui, -apple-system, sans-serif;
     color: var(--ink);
     background: var(--white);
 }

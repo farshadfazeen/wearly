@@ -1,3 +1,4 @@
+{% if not request.user.is_authenticated %}<div class="guest-preview-banner" role="status"><span>Guest preview · Create an account to save.</span><a href="{% url 'register' %}">Create account</a></div>{% endif %}
 <nav class="app-nav" aria-label="Main navigation">
     <a class="nav-brand" href="{% url 'home' %}">Wearly<span>.</span></a>
     <a class="nav-item {% if active == 'home' %}active{% endif %}" href="{% url 'home' %}" {% if active == 'home' %}aria-current="page"{% endif %}><svg><use href="#i-home"/></svg><span>Home</span></a>

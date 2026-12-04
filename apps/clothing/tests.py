@@ -1,3 +1,4 @@
+from django.contrib.auth import get_user_model
 """Exercise upload, validation, ownership and wardrobe integration."""
 from django.test import override_settings
 from io import BytesIO
@@ -21,9 +22,8 @@ def image_file():
 class ClothingTests(TestCase):
     def setUp(self):
         self.client = Client(enforce_csrf_checks=True)
-        self.client.get(reverse('login'))
-        token = self.client.cookies['csrftoken'].value
-        self.assertEqual(self.client.post(reverse('start_guest'), HTTP_X_CSRFTOKEN=token).status_code, 302)
+        user = get_user_model().objects.create_user(username='upload_owner', password='Test-only-Password!47')
+        self.client.force_login(user)
         self.assertEqual(self.client.get(reverse('add_clothing')).status_code, 200)
         self.token = self.client.cookies['csrftoken'].value
 
@@ -70,7 +70,8 @@ class ClothingTests(TestCase):
         response = self.client.get(url)
         self.assertEqual(response['Content-Type'], 'image/webp')
         self.assertIn('private', response['Cache-Control'])
-        self.assertIn('no-cache', response['Cache-Control'])
+        self.assertIn('max-age=60', response['Cache-Control'])
+        self.assertIn('Cookie', response['Vary'])
         self.assertEqual(Image.open(BytesIO(response.content)).format, 'WEBP')
         etag = response['ETag']
         self.assertEqual(self.client.get(url, HTTP_IF_NONE_MATCH=etag).status_code, 304)

@@ -1,5 +1,12 @@
 """Application entry and account access."""
 import logging
+import re
+import secrets
+from functools import lru_cache
+from django.contrib.auth import update_session_auth_hash
+from django.contrib.auth.hashers import make_password, check_password
+from django.contrib import messages
+from django.urls import reverse
 
 from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.contrib.auth.forms import PasswordResetForm
@@ -17,9 +24,9 @@ from django.shortcuts import redirect, render
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from apps.clothing.models import PersonalProfile
+from apps.clothing.models import PersonalProfile, AccountRecovery
 from .guest_access import guest_owner, guest_signed_in
-from .demo_access import SESSION_KEY, demo_signed_in, local_demo, valid_credentials
+
 
 logger = logging.getLogger(__name__)
 STYLE_MAP = {'casual': 'Casual', 'minimalist': 'Minimalist', 'streetwear': 'Streetwear',
@@ -34,24 +41,27 @@ ARTWORK = {
 }
 
 
+@lru_cache(maxsize=1)
 def artwork():
-    return {key: path if finders.find(path) else '' for key, path in ARTWORK.items()}
+    return {key: (path.rsplit('.', 1)[0] + '.webp' if finders.find(path.rsplit('.', 1)[0] + '.webp') else path if finders.find(path) else '') for key, path in ARTWORK.items()}
 
 
 def signed_in(request):
-    return request.user.is_authenticated or demo_signed_in(request)
+    return request.user.is_authenticated
 
 
 @require_GET
 def splash_view(request):
+    if request.COOKIES.get('wearly_onboarded') == '1' or request.COOKIES.get(settings.SESSION_COOKIE_NAME):
+        return start_view(request)
     return render(request, 'onboarding/splash.html')
 
 
 @require_GET
 def start_view(request):
     if signed_in(request) or guest_signed_in(request):
-        return redirect('home')
-    return redirect('welcome' if request.COOKIES.get('wearly_onboarded') == '1' else 'onboarding')
+        return redirect('character_setup' if request.user.is_authenticated and request.session.get('wearly_character_setup') else 'home')
+    return redirect('login' if request.COOKIES.get('wearly_onboarded') == '1' else 'onboarding')
 
 
 @require_GET
@@ -64,45 +74,106 @@ def remember_style(request):
     request.session.set_expiry(1209600 if request.POST.get('remember') == '1' else 0)
 
 
+def new_recovery_code(user):
+    code = secrets.token_urlsafe(24)
+    AccountRecovery.objects.update_or_create(user=user, defaults={'code_hash': make_password(code)})
+    return code
+
+
 def register_account(request):
     name = request.POST.get('full_name', '').strip()
-    email = request.POST.get('email', '').strip().lower()
+    username = request.POST.get('username', '').strip().lower()
     password = request.POST.get('password', '')
-    if not name or len(name) > 60 or len(email) > 150 or len(password) > 256:
-        raise ValidationError('Enter a valid name, email and password.')
-    validate_email(email)
+    if not re.fullmatch(r'[a-z0-9_.]{3,30}', username) or len(name) > 60 or username == 'admin':
+        raise ValidationError('Choose a username of 3 to 30 letters, numbers, dots or underscores.')
+    if not 8 <= len(password) <= 128:
+        raise ValidationError('Use a password of at least 8 characters.')
     if password != request.POST.get('confirm_password'):
         raise ValidationError('Passwords do not match.')
     User = get_user_model()
-    candidate = User(username=email, email=email, first_name=name)
+    candidate = User(username=username, first_name=name or username)
     validate_password(password, candidate)
     try:
         with transaction.atomic():
-            if User.objects.filter(email__iexact=email).exists():
-                raise ValidationError('Unable to create an account with this email.')
+            if User.objects.filter(username__iexact=username).exists():
+                raise ValidationError('That username is unavailable. Choose another.')
             candidate.set_password(password)
             candidate.save(force_insert=True)
-            EmailAddress.objects.create(user=candidate, email=email, primary=True, verified=False)
-            if not guest_owner(request):
-                PersonalProfile.objects.create(owner_key=f'user:{candidate.pk}', display_name=name)
+            code = new_recovery_code(candidate)
     except IntegrityError as exc:
-        raise ValidationError('Unable to create an account with this email.') from exc
+        raise ValidationError('That username is unavailable. Choose another.') from exc
     login(request, candidate, backend='django.contrib.auth.backends.ModelBackend')
+    PersonalProfile.objects.get_or_create(owner_key=f'user:{candidate.pk}', defaults={'display_name': name or username, 'username': username})
+    request.session['wearly_recovery_once'] = code
+    request.session['wearly_character_setup'] = True
     remember_style(request)
+    request.session.set_expiry(1209600)
+
+
+def reset_account(request):
+    username = request.POST.get('username', '').strip()
+    proof = request.POST.get('proof', '')
+    password = request.POST.get('password', '')
+    if not username or len(username) > 150 or not proof or len(proof) > 256 or not 8 <= len(password) <= 128:
+        raise ValidationError('Enter your username, current password or recovery code, and a new password of at least 8 characters.')
+    if password != request.POST.get('confirm_password'):
+        raise ValidationError('Passwords do not match.')
+    User = get_user_model()
+    with transaction.atomic():
+        matches = list(User.objects.select_for_update().filter(Q(username__iexact=username) | Q(email__iexact=username)).order_by('pk')[:2])
+        user = matches[0] if len(matches) == 1 else None
+        if not user or not user.is_active:
+            User().set_password(proof)
+            raise ValidationError('Username or recovery information is incorrect.')
+        recovery = AccountRecovery.objects.filter(user=user).first()
+        current_ok = user.has_usable_password() and user.check_password(proof)
+        if not current_ok and not (recovery and check_password(proof, recovery.code_hash)):
+            raise ValidationError('Username or recovery information is incorrect.')
+        validate_password(password, user)
+        user.set_password(password)
+        user.save(update_fields=['password'])
+        code = new_recovery_code(user)
+    login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+    request.session['wearly_recovery_once'] = code
+    request.session['wearly_character_setup'] = True
+    return redirect('character_setup')
+
+
+@require_http_methods(['GET', 'POST'])
+def character_setup(request):
+    if not request.user.is_authenticated:
+        return redirect('login')
+    from apps.clothing.character import CHOICES, SKINS, HAIR, EYES, character_context
+    key = f'user:{request.user.pk}'
+    error = ''
+    if request.method == 'POST':
+        if request.POST.get('action') != 'skip':
+            values = {field: request.POST.get(field) for field in CHOICES}
+            if any(value not in CHOICES[field] for field, value in values.items()):
+                error = 'Choose valid character options.'
+            else:
+                PersonalProfile.objects.update_or_create(owner_key=key, defaults=values)
+        if not error:
+            request.session.pop('wearly_character_setup', None)
+            request.session.pop('wearly_recovery_once', None)
+            return redirect('home')
+    response = render(request, 'accounts/character_setup.html', {**character_context(key), 'choices': CHOICES, 'skins': SKINS, 'hair_colors': HAIR, 'eye_colors': EYES, 'recovery_code': request.session.get('wearly_recovery_once', ''), 'error': error}, status=400 if error else 200)
+    response['Cache-Control'] = 'private, no-store'
+    return response
 
 
 @require_http_methods(['GET', 'POST'])
 @ensure_csrf_cookie
 def authentication_view(request, screen='welcome'):
-    if signed_in(request):
-        return redirect('home')
+    if signed_in(request) and screen != 'reset':
+        return redirect('character_setup' if request.session.get('wearly_character_setup') else 'home')
     error = ''
     username = ''
     sent = False
     status = 200
     if request.method == 'POST':
         if not settings.DEBUG:
-            # A single-worker deployment uses a bounded local throttle.
+            # Best-effort process-local throttle; passwords must remain strong.
             address = request.META.get('REMOTE_ADDR', '')
             key = 'account-attempt:' + sha256(f'{address}:{screen}'.encode()).hexdigest()
             cache.add(key, 0, timeout=300)
@@ -112,15 +183,10 @@ def authentication_view(request, screen='welcome'):
                 cache.set(key, 1, timeout=300)
                 attempts = 1
             if attempts > 15:
-                return render(request, 'accounts/authentication.html', {**artwork(), 'screen': screen, 'form_error': 'Too many requests. Try again in a few minutes.', 'providers': settings.SOCIALACCOUNT_PROVIDERS}, status=429)
+                return render(request, 'accounts/authentication.html', {**artwork(), 'screen': screen, 'form_error': 'Too many requests. Try again in a few minutes.', 'providers': settings.SOCIALACCOUNT_PROVIDERS if settings.WEARLY_GOOGLE_ENABLED else {}}, status=429)
         if screen == 'login':
             username = request.POST.get('username', '').strip()
             password = request.POST.get('password', '')
-            if local_demo(request) and valid_credentials(username, password):
-                request.session.cycle_key()
-                request.session[SESSION_KEY] = True
-                remember_style(request)
-                return redirect('home')
             user = None
             if username and len(username) <= 150 and len(password) <= 256:
                 User = get_user_model()
@@ -139,36 +205,24 @@ def authentication_view(request, screen='welcome'):
         elif screen == 'register':
             try:
                 register_account(request)
-                return redirect('home')
+                return redirect('character_setup')
             except ValidationError as exc:
                 error = ' '.join(exc.messages)
                 status = 400
         elif screen == 'reset':
-            form = PasswordResetForm(request.POST)
-            if not settings.WEARLY_RESET_EMAIL_READY:
-                error = 'Password recovery email is not configured yet. Please try again later.'
-                status = 503
-            elif form.is_valid():
-                try:
-                    form.save(request=request, use_https=request.is_secure(),
-                              email_template_name='accounts/reset_email.txt',
-                              subject_template_name='accounts/reset_subject.txt')
-                    sent = True
-                except Exception:
-                    logger.exception('Password reset email could not be sent')
-                    error = 'Unable to send the reset link. Please try again later.'
-                    status = 503
-            else:
-                error = 'Enter a valid email address.'
+            try:
+                return reset_account(request)
+            except ValidationError as exc:
+                error = ' '.join(exc.messages)
                 status = 400
         else:
             return redirect('login')
     response = render(request, 'accounts/authentication.html', {
         **artwork(), 'screen': screen, 'form_error': error, 'username': username, 'reset_sent': sent,
-        'providers': settings.SOCIALACCOUNT_PROVIDERS, 'guest_active': guest_signed_in(request),
+        'providers': settings.SOCIALACCOUNT_PROVIDERS if settings.WEARLY_GOOGLE_ENABLED else {}, 'guest_active': guest_signed_in(request),
         'register_name': request.POST.get('full_name', '') if screen == 'register' else '',
-        'register_email': request.POST.get('email', '') if screen == 'register' else '',
-        'reset_email': request.POST.get('email', '') if screen == 'reset' else '',
+        'register_username': request.POST.get('username', '') if screen == 'register' else '',
+        'reset_username': request.POST.get('username', request.user.get_username() if request.user.is_authenticated else '') if screen == 'reset' else '',
     }, status=status)
     response['Cache-Control'] = 'no-store'
     return response

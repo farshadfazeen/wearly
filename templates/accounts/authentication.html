@@ -6,21 +6,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#FEFEFE">
     <title>Wearly | Account</title>
-    <link rel="icon" href="{% static 'branding/logo.png' %}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'css/authentication.css' %}?v=20261204">
-    <script src="{% static 'js/authentication.js' %}?v=3" defer></script>
+    <link rel="icon" href="{% static 'branding/icon-192.png' %}">
+    <link rel="stylesheet" href="{% static 'css/authentication.css' %}?v=final2">
+    <script src="{% static 'js/authentication.js' %}?v=final2" defer></script>
 {% include "shared/mobile_head.html" %}</head>
 <body>
 <main class="auth-layout" data-screen="{{ screen }}" data-welcome-url="{% url 'welcome' %}" data-login-url="{% url 'login' %}" data-register-url="{% url 'register' %}" data-reset-url="{% url 'reset_password' %}">
     <aside class="visual" aria-label="Wearly introduction">
-        {% if login_image %}<div class="visual-image" data-art="login"><img src="{% static login_image %}" alt="" fetchpriority="high"></div>{% endif %}
-        {% if register_image %}<div class="visual-image" data-art="register"><img src="{% static register_image %}" alt=""></div>{% endif %}
-        {% if reset_image %}<div class="visual-image" data-art="reset"><img src="{% static reset_image %}" alt=""></div>{% endif %}
+        {% if login_image and screen == "welcome" or login_image and screen == "login" %}<div class="visual-image" data-art="login">{% if screen == "welcome" %}<img src="{% static login_image %}" alt="" fetchpriority="high">{% else %}<picture><source media="(min-width: 768px)" srcset="{% static login_image %}"><img src="{% static 'branding/icon-192.png' %}" alt="" decoding="async"></picture>{% endif %}</div>{% endif %}
+        {% if register_image and screen == "register" %}<div class="visual-image" data-art="register"><picture><source media="(min-width: 768px)" srcset="{% static register_image %}"><img src="{% static 'branding/icon-192.png' %}" alt="" decoding="async"></picture></div>{% endif %}
+        {% if reset_image and screen == "reset" %}<div class="visual-image" data-art="reset"><picture><source media="(min-width: 768px)" srcset="{% static reset_image %}"><img src="{% static 'branding/icon-192.png' %}" alt="" decoding="async"></picture></div>{% endif %}
         <div class="visual-shade"></div>
-        <a class="visual-brand" href="{% url 'welcome' %}" data-nav="welcome"><img src="{% static 'branding/logo.png' %}" alt=""><span>Wearly.</span></a>
+        <a class="visual-brand" href="{% url 'welcome' %}" data-nav="welcome"><img src="{% static 'branding/icon-192.png' %}" alt=""><span>Wearly.</span></a>
         <div class="visual-copy" data-copy="login"><p class="eyebrow">YOUR PERSONAL WARDROBE</p><h1>Your style.<br>Your way.</h1><p>Wear smarter. Every day.</p></div>
         <div class="visual-copy" data-copy="register"><p class="eyebrow">MAKE IT YOURS</p><h1>A new way<br>to get dressed.</h1><p>Build your wardrobe. Discover your style.</p></div>
         <div class="visual-copy" data-copy="reset"><p class="eyebrow">BACK TO YOUR STYLE</p><h1>Pick up where<br>you left off.</h1><p>A fresh start for your Wearly account.</p></div>
@@ -30,23 +27,23 @@
     <div class="form-area">
         <div class="form-shell">
             <a class="mobile-back" href="{% url 'welcome' %}" data-nav="welcome" aria-label="Back to welcome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></a>
-            <a class="form-brand" href="{% url 'welcome' %}" data-nav="welcome"><img src="{% static 'branding/logo.png' %}" alt=""><span>Wearly<span class="dot">.</span></span></a>
-            <section class="panel" data-panel="login" aria-labelledby="login-heading">
+            <a class="form-brand" href="{% url 'welcome' %}" data-nav="welcome"><img src="{% static 'branding/icon-192.png' %}" alt=""><span>Wearly<span class="dot">.</span></span></a>
+            {% if screen == "welcome" or screen == "login" %}<section class="panel" data-panel="login" aria-labelledby="login-heading">
                 <header><h2 id="login-heading" tabindex="-1">Welcome back.</h2><p>Log in to your personal wardrobe.</p></header>
                 <form data-form="login" method="post" action="{% url 'login' %}">{% csrf_token %}<input type="hidden" name="preferred_style" id="preferred-style">{% if form_error and screen == "login" %}<p class="notice" role="alert">{{ form_error }}</p>{% endif %}
                     <label for="login-email">Username or email</label><input id="login-email" name="username" type="text" autocapitalize="none" spellcheck="false" autocomplete="username" placeholder="Enter username or email" value="{{ username }}" required>
                     <label for="login-password">Password</label><div class="password-field"><input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter password" required><button type="button" class="visibility" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
-                    <div class="form-options"><label class="check"><input type="checkbox" name="remember" value="1"> Remember me</label><a href="{% url 'reset_password' %}" data-nav="reset">Forgot password?</a></div>
+                    <div class="form-options"><label class="check"><input type="checkbox" name="remember" value="1"> Remember me</label><a href="{% url 'reset_password' %}" data-nav="reset">Change / recover password</a></div>
                     <button class="primary" type="submit">Log in</button>
                 </form>
                 <p class="switch">Don't have an account? <a href="{% url 'register' %}" data-nav="register">Create account</a></p>
                 {% include "accounts/providers.html" %}
             </section>
-            <section class="panel" data-panel="register" aria-labelledby="register-heading">
-                <header><h2 id="register-heading" tabindex="-1">Create account.</h2><p>Your personal style journey begins here.</p></header>
+            {% endif %}{% if screen == "register" %}<section class="panel" data-panel="register" aria-labelledby="register-heading">
+                <header><h2 id="register-heading" tabindex="-1">Create account.</h2><p>No email required. Save your recovery code after creating an account.</p></header>
                 <form data-form="register" method="post" action="{% url 'register' %}">{% csrf_token %}<input type="hidden" name="preferred_style" class="register-style">{% if form_error and screen == "register" %}<p class="notice" role="alert">{{ form_error }}</p>{% endif %}
-                    <label for="full-name">Full name</label><input id="full-name" name="full_name" autocomplete="name" placeholder="Your name" value="{{ register_name }}" maxlength="60" required>
-                    <label for="register-email">Email address</label><input id="register-email" name="email" type="email" autocapitalize="none" spellcheck="false" autocomplete="email" placeholder="you@example.com" value="{{ register_email }}" maxlength="150" required>
+                    <label for="full-name">Full name</label><input id="full-name" name="full_name" autocomplete="name" placeholder="Your name" value="{{ register_name }}" maxlength="60">
+                    <label for="register-username">Username</label><input id="register-username" name="username" type="text" autocapitalize="none" spellcheck="false" autocomplete="username" placeholder="Choose a unique username" value="{{ register_username }}" minlength="3" maxlength="30" pattern="[A-Za-z0-9_.]+" required>
                     <label for="register-password">Password</label><div class="password-field"><input id="register-password" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required><button type="button" class="visibility" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
                     <label for="confirm-password">Confirm password</label><div class="password-field"><input id="confirm-password" name="confirm_password" type="password" autocomplete="new-password" minlength="8" placeholder="Repeat password" required><button type="button" class="visibility" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
                     <button class="primary" type="submit">Create account</button>
@@ -54,12 +51,17 @@
                 <p class="switch">Already have an account? <a href="{% url 'login' %}" data-nav="login">Log in</a></p>
                 {% include "accounts/providers.html" %}
             </section>
-            <section class="panel" data-panel="reset" aria-labelledby="reset-heading">
-                <header><h2 id="reset-heading" tabindex="-1">Reset password.</h2><p>Enter your email address to recover your account.</p></header>
-                <form data-form="reset" method="post" action="{% url 'reset_password' %}">{% csrf_token %}{% if form_error and screen == "reset" %}<p class="notice" role="alert">{{ form_error }}</p>{% endif %}{% if reset_sent %}<p class="notice" role="status">If an eligible account exists, you will receive a password reset link. Check your inbox and spam folder.</p>{% endif %}<label for="reset-email">Email address</label><input id="reset-email" name="email" type="email" autocapitalize="none" spellcheck="false" autocomplete="email" placeholder="you@example.com" value="{{ reset_email }}" required><button class="primary" type="submit">Send reset link</button></form>
+            {% endif %}{% if screen == "reset" %}<section class="panel" data-panel="reset" aria-labelledby="reset-heading">
+                <header><h2 id="reset-heading" tabindex="-1">Reset password.</h2><p>Use your current password or private recovery code. No email needed.</p></header>
+                <form data-form="reset" method="post" action="{% url 'reset_password' %}">{% csrf_token %}{% if form_error and screen == "reset" %}<p class="notice" role="alert">{{ form_error }}</p>{% endif %}
+                <label for="reset-username">Username or existing email</label><input id="reset-username" name="username" value="{{ reset_username }}" autocomplete="username" required>
+                <label for="reset-proof">Current password or recovery code</label><input id="reset-proof" name="proof" type="password" autocomplete="current-password" required>
+                <label for="reset-new">New password</label><input id="reset-new" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+                <label for="reset-repeat">Confirm new password</label><input id="reset-repeat" name="confirm_password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+                <button class="primary" type="submit">Update password</button><p class="guest-note">Without your current password or recovery code, we cannot verify ownership of your account.</p></form>
                 <p class="switch"><a href="{% url 'login' %}" data-nav="login">Back to log in</a></p>
             </section>
-            {% include "legal/links.html" %}
+            {% endif %}{% include "legal/links.html" %}
             <p id="client-notice" class="notice" role="status" hidden></p>
         </div>
     </div>

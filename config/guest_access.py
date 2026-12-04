@@ -34,7 +34,6 @@ def start_guest(request):
         request.session.pop('wearly_demo_access', None)
         request.session[GUEST_KEY] = 'guest:' + secrets.token_urlsafe(32)
     request.session.set_expiry(30 * 24 * 60 * 60)
-    PersonalProfile.objects.get_or_create(owner_key=guest_owner(request))
     return redirect('home')
 
 
@@ -43,8 +42,6 @@ def transfer_guest(source, user):
     target = f'user:{user.pk}'
     get_user_model().objects.select_for_update().get(pk=user.pk)
     guest = PersonalProfile.objects.select_for_update().filter(owner_key=source).first()
-    if guest is None:
-        return
     ClothingItem.objects.filter(owner_key=source).update(owner_key=target)
     Outfit.objects.filter(owner_key=source).update(owner_key=target)
     for group in Collection.objects.filter(owner_key=source).order_by('pk'):
@@ -56,6 +53,8 @@ def transfer_guest(source, user):
             group.owner_key = target
             group.save(update_fields=['owner_key'])
     profile = PersonalProfile.objects.filter(owner_key=target).first()
+    if guest is None:
+        return
     if profile is None:
         guest.owner_key = target
         if not guest.display_name:
@@ -77,9 +76,11 @@ def after_login(sender, request, user, **kwargs):
     request.session[AUTH_TIME] = int(time.time())
     source = guest_owner(request)
     if source:
-        transfer_guest(source, user)
+        legacy = PersonalProfile.objects.filter(owner_key=source).exists() or ClothingItem.objects.filter(owner_key=source).exists()
+        if legacy:
+            transfer_guest(source, user)
+            messages.success(request, 'Your earlier guest wardrobe is now saved to your account.')
         request.session.pop(GUEST_KEY, None)
-        messages.success(request, 'Your guest wardrobe is now saved to your account.')
 
 
 @require_http_methods(['GET', 'POST'])

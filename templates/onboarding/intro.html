@@ -6,12 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#FEFEFE">
     <title>Wearly | Welcome</title>
-    <link rel="icon" href="{% static 'branding/logo.png' %}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'css/onboarding.css' %}?v=20261204">
-    <script src="{% static 'js/onboarding.js' %}" defer></script>
+    <link rel="icon" href="{% static 'branding/icon-192.png' %}">
+    <link rel="stylesheet" href="{% static 'css/onboarding.css' %}?v=final2">
+    <script src="{% static 'js/onboarding.js' %}?v=final2" defer></script>
 {% include "shared/mobile_head.html" %}</head>
 <body>
 <main class="onboarding">
@@ -35,12 +32,12 @@
         </header>
         <div class="artwork">
             <div class="smoke" aria-hidden="true"></div>
-            {% if stylist_art %}<img src="{% static stylist_art %}" alt="Two people showcasing everyday fashion" decoding="async">{% endif %}
+            {% if stylist_art %}<img src="{% static stylist_art %}" alt="Two people showcasing everyday fashion" decoding="async" loading="eager">{% endif %}
         </div>
         <footer class="actions"><button class="primary" type="button" data-next>Continue</button></footer>
     </section>
     <section class="screen preferences" data-step="2" aria-labelledby="style-title" hidden>
-        {% if poster_art %}<img class="poster" src="{% static poster_art %}" alt="" decoding="async">{% endif %}
+        {% if poster_art %}<img class="poster" src="{% static poster_art %}" alt="" decoding="async" loading="eager">{% endif %}
         <div class="topline"><button class="back" type="button" data-back aria-label="Previous screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><div class="progress" aria-label="Step 3 of 3"><span class="active"></span><span class="active"></span><span class="active"></span></div></div>
         <header class="style-copy"><h1 id="style-title" tabindex="-1">What's your style?</h1><p>Choose the looks you love.</p></header>
         <fieldset class="style-grid">
@@ -58,6 +55,6 @@
             <p class="status" id="status" role="status" hidden></p>
         </footer>
     </section>
-</main>
+<noscript><p><a href="{% url 'login' %}">Continue to login</a></p></noscript></main>
 </body>
 </html>

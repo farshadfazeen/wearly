@@ -6,7 +6,7 @@ from uuid import UUID
 from django.contrib import messages
 from django.core import signing
 from django.db import transaction
-from django.db.models import Count, Prefetch
+from django.db.models import Count, Prefetch, Q
 from django.shortcuts import redirect, render
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
@@ -64,13 +64,14 @@ def home_view(request):
     plan = plans.filter(date=day).order_by('pk').first()
     today_pieces = items.filter(outfits=plan.outfit) if plan else items.none()
     style, weather = preferences(request, request.GET)
+    counts = items.aggregate(pieces=Count('pk'), laundry=Count('pk', filter=Q(in_laundry=True)))
     recent = items[:8]
     unworn = items.filter(in_laundry=False, wear_events__isnull=True).distinct()[:6]
     favourites = items.filter(favourite=True, in_laundry=False)[:6]
     upcoming = plans.filter(date__gt=day).prefetch_related(Prefetch('outfit__items', queryset=items))[:5]
     response = render(request, 'clothing/home/index.html', {
         **avatar, **suggestions(key, style, weather), 'day': day, 'today_plan': plan, 'today_pieces': today_pieces,
-        'piece_count': items.count(), 'outfit_count': outfits.count(), 'laundry_count': items.filter(in_laundry=True).count(),
+        'piece_count': counts['pieces'], 'outfit_count': outfits.count(), 'laundry_count': counts['laundry'],
         'week_count': wears.filter(date__gte=day-timedelta(days=6)).values('item_id').distinct().count(),
         'streak': daily_streak(dates, day), 'recent': recent, 'unworn': unworn, 'favourites': favourites,
         'upcoming': upcoming, 'upcoming_count': plans.filter(date__gt=day).count(),

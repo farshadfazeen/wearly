@@ -3,6 +3,7 @@
 // Dialog controls and live avatar customization.
 document.addEventListener('DOMContentLoaded', () => {
     const avatarForm = document.querySelector('#avatar-form');
+    if (!avatarForm) return;
     const avatar = document.querySelector('.editor-preview .character-art');
     const readColors = (id) => JSON.parse(document.getElementById(id).textContent);
     const palettes = {skin: readColors('skin-values'), hair_color: readColors('hair-values'), eyes: readColors('eye-values')};

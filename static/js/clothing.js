@@ -231,6 +231,8 @@ async function processPhoto(file, guide = '') {
     const version = state.requestVersion;
     if (el('skip-ai').checked) { showPreview(); return; }
     state.controller = new AbortController();
+    const controller = state.controller;
+    const timeout = setTimeout(() => controller.abort(), 25000);
     try {
         const compact = await compactPhoto(file);
         if (version !== state.requestVersion) return;
@@ -246,10 +248,11 @@ async function processPhoto(file, guide = '') {
         state.processedUrl = URL.createObjectURL(state.processed);
         showPreview(result.details, result.status);
     } catch (error) {
-        if (version !== state.requestVersion || error.name === 'AbortError') return;
+        if (version !== state.requestVersion) return;
         showPreview();
-        showError(error.message);
+        showError(error.name === 'AbortError' ? 'AI took too long. Enter details manually.' : error.message);
     } finally {
+        clearTimeout(timeout);
         if (version === state.requestVersion) state.controller = null;
     }
 }

@@ -118,15 +118,18 @@ def wardrobe_view(request):
         if typ:
             query['type'] = typ
         tabs.append({'label': label, 'query': query.urlencode(), 'active': category == cat and subtype == typ})
-    colors = sorted(set(options(base, 'primary_color') + options(base, 'secondary_color')))
+    fields = ('primary_color', 'secondary_color', 'brand', 'size', 'material', 'currency', 'in_laundry')
+    rows = list(base.order_by().values(*fields))
+    choices = {field: sorted({row[field] for row in rows if row[field]}) for field in fields[:-1]}
+    colors = sorted(set(choices['primary_color'] + choices['secondary_color']))
     response = private_page(request, 'clothing/saved.html', {
-        'items': items, 'total': base.count(), 'laundry_count': base.filter(in_laundry=True).count(),
+        'items': items, 'total': len(rows), 'laundry_count': sum(row['in_laundry'] for row in rows),
         'tabs': tabs, 'collections': collections_for(request).annotate(item_count=Count('items', filter=Q(items__owner_key=owner_key(request)))),
         'selected_collection': selected_collection, 'q': q, 'category': category, 'subtype': subtype,
         'color': color, 'brand': brand, 'size': size, 'material': material, 'state': state, 'sort': sort,
         'collection': collection, 'currency': currency, 'low': low, 'high': high, 'price_error': price_error,
-        'categories': MEN_TYPES, 'colors': colors, 'brands': options(base, 'brand'), 'sizes': options(base, 'size'),
-        'materials': options(base, 'material'), 'currencies': options(base, 'currency'), 'current_date': today(),
+        'categories': MEN_TYPES, 'colors': colors, 'brands': choices['brand'], 'sizes': choices['size'],
+        'materials': choices['material'], 'currencies': choices['currency'], 'current_date': today(),
         'filtered': bool(q or category or subtype or color or brand or size or material or state or collection or currency or low or high),
     })
 

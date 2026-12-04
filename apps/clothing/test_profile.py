@@ -1,3 +1,4 @@
+from django.contrib.auth import get_user_model
 """Profile ownership, avatar settings and outfit integration tests."""
 from django.test import override_settings
 from django.test import Client, TestCase
@@ -12,8 +13,9 @@ from .wardrobe_views import today
 @override_settings(WEARLY_DEMO_ENABLED=False)
 class ProfileTests(TestCase):
     def setUp(self):
-        self.assertEqual(self.client.post(reverse('start_guest')).status_code, 302)
-        self.key = self.client.session[GUEST_KEY]
+        user = get_user_model().objects.create_user(username='test_owner', password='Test-only-Password!47')
+        self.client.force_login(user)
+        self.key = f'user:{user.pk}'
         self.item = ClothingItem.objects.create(owner_key=self.key, name='Blue shirt', category='Tops', subcategory='Shirt', primary_color='Blue', image=b'png', favourite=True)
         self.look = Outfit.objects.create(owner_key=self.key, name='My look')
         self.look.items.add(self.item)

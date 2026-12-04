@@ -11,11 +11,13 @@ from .views import owner_key
 class AccountTests(TestCase):
     def test_register_login_and_isolation(self):
         response = self.client.post(reverse('register'), {
-            'full_name': 'Example User', 'email': 'first@example.com',
+            'full_name': 'Example User', 'username': 'first_user',
             'password': 'Test-only-Password!47', 'confirm_password': 'Test-only-Password!47',
         })
-        self.assertRedirects(response, reverse('home'))
-        user = get_user_model().objects.get(username='first@example.com')
+        self.assertRedirects(response, reverse('character_setup'))
+        self.assertContains(self.client.get(reverse('character_setup')), 'Save your private recovery code')
+        self.assertRedirects(self.client.post(reverse('character_setup'), {'action': 'skip'}), reverse('home'))
+        user = get_user_model().objects.get(username='first_user')
         self.assertTrue(user.check_password('Test-only-Password!47'))
         ClothingItem.objects.create(owner_key=f'user:{user.pk}', name='Private shirt', category='Tops', primary_color='Black', image=b'test')
         self.assertContains(self.client.get(reverse('wardrobe')), 'Private shirt')
@@ -25,11 +27,19 @@ class AccountTests(TestCase):
         self.client.force_login(other)
         self.assertNotContains(self.client.get(reverse('wardrobe')), 'Private shirt')
 
-    def test_reset_sends_link(self):
-        get_user_model().objects.create_user(username='first@example.com', email='first@example.com', password='Test-only-Password!47')
-        self.assertEqual(self.client.post(reverse('reset_password'), {'email': 'first@example.com'}).status_code, 200)
-        self.assertEqual(len(mail.outbox), 1)
-        self.assertIn('/reset-password/', mail.outbox[0].body)
+    def test_reset_requires_ownership_proof(self):
+        user = get_user_model().objects.create_user(username='first_user', password='Test-only-Password!47')
+        result = self.client.post(reverse('reset_password'), {'username': user.username, 'proof': 'wrong', 'password': 'Another-test!47', 'confirm_password': 'Another-test!47'})
+        self.assertEqual(result.status_code, 400)
+        user.refresh_from_db()
+        self.assertTrue(user.check_password('Test-only-Password!47'))
+
+    def test_duplicate_username_and_numeric_password_rejected(self):
+        get_user_model().objects.create_user(username='unique_name', password='Test-only-Password!47')
+        data = {'username':'UNIQUE_NAME','password':'Test-only-Password!47','confirm_password':'Test-only-Password!47'}
+        self.assertEqual(self.client.post(reverse('register'), data).status_code, 400)
+        data.update(username='new_name', password='123456', confirm_password='123456')
+        self.assertEqual(self.client.post(reverse('register'), data).status_code, 400)
 
     def test_demo_disabled(self):
         self.assertEqual(self.client.post(reverse('login'), {'username': 'admin', 'password': '123'}).status_code, 400)
@@ -51,21 +61,20 @@ class AccountTests(TestCase):
     def test_unconfigured_providers_hidden(self):
         self.assertNotContains(self.client.get(reverse('login')), 'Continue with Google')
 
-    @override_settings(SOCIALACCOUNT_PROVIDERS={'google': {'APPS': [{'client_id': 'test-id', 'secret': 'test-secret', 'key': ''}]}})
+    @override_settings(WEARLY_GOOGLE_ENABLED=True, SOCIALACCOUNT_PROVIDERS={'google': {'APPS': [{'client_id': 'test-id', 'secret': 'test-secret', 'key': ''}]}})
     def test_google_button_uses_post(self):
         response = self.client.get(reverse('login'))
         self.assertContains(response, 'Continue with Google')
         self.assertContains(response, 'action="/accounts/google/login/"')
 
     def test_password_reset_complete_flow(self):
-        import re
-        user = get_user_model().objects.create_user(username='reset@example.com', email='reset@example.com', password='Test-only-Password!47')
-        self.client.post(reverse('reset_password'), {'email': user.email})
-        link = re.search(r'/reset-password/[^\s]+', mail.outbox[-1].body).group(0)
-        response = self.client.get(link, follow=True)
-        self.assertContains(response, 'New password.')
-        confirm_url = response.redirect_chain[-1][0]
-        response = self.client.post(confirm_url, {'new_password1': 'A-different-Password!68', 'new_password2': 'A-different-Password!68'})
-        self.assertRedirects(response, reverse('password_reset_complete'))
+        from apps.clothing.models import AccountRecovery
+        from django.contrib.auth.hashers import make_password
+        user = get_user_model().objects.create_user(username='reset_user', password='Test-only-Password!47')
+        AccountRecovery.objects.create(user=user, code_hash=make_password('test-recovery-secret'))
+        payload = {'username': user.username, 'proof': 'test-recovery-secret', 'password': 'A-different-Password!68', 'confirm_password': 'A-different-Password!68'}
+        self.assertRedirects(self.client.post(reverse('reset_password'), payload), reverse('character_setup'))
         user.refresh_from_db()
         self.assertTrue(user.check_password('A-different-Password!68'))
+        self.client.post(reverse('logout'))
+        self.assertEqual(self.client.post(reverse('reset_password'), payload).status_code, 400)

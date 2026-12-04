@@ -24,9 +24,9 @@ def decode_image(upload):
 
 def encode_image(image):
     image = image.copy()
-    image.thumbnail((800, 800), Image.Resampling.LANCZOS)
+    image.thumbnail((640, 640), Image.Resampling.LANCZOS)
     buffer = BytesIO()
-    image.save(buffer, format='WEBP', quality=85, method=3, alpha_quality=95)
+    image.save(buffer, format='WEBP', quality=80, method=1, alpha_quality=90)
     return buffer.getvalue()
 
 

@@ -3,6 +3,7 @@ import hashlib
 import secrets
 
 from django.core import signing
+from django.conf import settings
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils.cache import get_conditional_response, patch_vary_headers
@@ -53,6 +54,8 @@ def process_view(request):
         image = decode_image(request.FILES.get('image'))
     except ValueError as exc:
         return JsonResponse({'error': str(exc)}, status=400)
+    if settings.ON_VERCEL:
+        return JsonResponse({'image': base64.b64encode(encode_image(image)).decode('ascii'), 'details': {}, 'status': {'background': False, 'classification': False}, 'mime': 'image/webp'})
     guide = request.POST.get('guide', '')
     output, details, status = analyze(image, guide if guide in ('body', 'legs') else '')
     return JsonResponse({'image': base64.b64encode(encode_image(output)).decode('ascii'), 'details': details, 'status': status, 'mime': 'image/webp'})
@@ -98,7 +101,7 @@ def image_view(request, item_id):
     etag = '"' + hashlib.sha256(data).hexdigest() + '"'
     response = HttpResponse(data, content_type=mime)
     response['ETag'] = etag
-    response['Cache-Control'] = 'private, no-cache, max-age=0, must-revalidate'
+    response['Cache-Control'] = 'private, max-age=60, must-revalidate'
     response['X-Content-Type-Options'] = 'nosniff'
     patch_vary_headers(response, ['Cookie'])
     return get_conditional_response(request, etag=etag, response=response)

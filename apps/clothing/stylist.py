@@ -5,6 +5,7 @@ from itertools import product
 from io import BytesIO
 
 from PIL import Image
+from django.conf import settings
 
 from .models import ClothingItem
 
@@ -97,7 +98,7 @@ def generate(owner, occasion, style, weather, anchor_id=None, use_visual=True):
     selected = [item for key in ('Tops', 'Bottoms', 'Footwear', 'Outerwear', 'Accessories', 'Bags', 'Dresses & One-pieces') for item in groups[key][:2]]
     if anchor and anchor not in selected:
         selected.append(anchor)
-    visual, used = visual_scores(selected, occasion, style, weather) if use_visual and selected else ({}, False)
+    visual, used = visual_scores(selected, occasion, style, weather) if use_visual and selected and not settings.ON_VERCEL else ({}, False)
     for pk, score in visual.items():
         scores[pk] += 5 * score
     combinations = []

@@ -37,34 +37,25 @@ options.forEach(option => {
 
 function navigate(next) {
     if (transitioning || next < 0 || next >= screens.length || next === step) return;
-    transitioning = true;
     const current = screens[step];
-    const target = screens[next];
-    const backwards = next < step;
-    current.classList.toggle("reverse", backwards);
-    current.classList.add("leaving");
-    window.setTimeout(() => {
-        current.hidden = true;
-        current.classList.remove("leaving", "reverse");
-        target.classList.toggle("reverse", backwards);
-        target.hidden = false;
-        step = next;
-        window.scrollTo(0, 0);
-        target.querySelector("h1").focus({ preventScroll: true });
-        transitioning = false;
-    }, reducedMotion.matches ? 0 : 220);
+    current.hidden = true;
+    screens[next].hidden = false;
+    step = next;
+    window.scrollTo(0, 0);
+
 }
 
 document.querySelectorAll("[data-next]").forEach(button => button.addEventListener("click", () => navigate(step + 1)));
 document.querySelectorAll("[data-back]").forEach(button => button.addEventListener("click", () => navigate(step - 1)));
 
 function finish(skip) {
-    if (skip) options.forEach(option => { option.checked = false; });
-    const values = options.filter(option => option.checked).map(option => option.value);
+    if (transitioning) return;
+    transitioning = true;
+    const values = skip ? [] : options.filter(option => option.checked).map(option => option.value);
     savePreferences(values);
     document.cookie = "wearly_onboarded=1; Path=/; Max-Age=31536000; SameSite=Lax";
-    window.location.assign("/welcome/");
+    document.getElementById('finish').textContent = 'Opening Wearly…';
+    window.location.assign('/login/');
 }
-
-document.getElementById("finish").addEventListener("click", () => finish(false));
-document.getElementById("skip").addEventListener("click", () => finish(true));
+document.getElementById('finish').addEventListener('click', () => finish(false));
+document.getElementById('skip').addEventListener('click', () => finish(true));

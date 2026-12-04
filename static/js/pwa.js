@@ -65,3 +65,5 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
     window.addEventListener('pageshow', update);
     window.addEventListener('pointerdown', requestPortrait, {once: true, passive: true});
 })();
+
+(()=>{let bar;function progress(){if(bar)return;bar=document.createElement('div');bar.className='wearly-navigation-progress';bar.setAttribute('aria-hidden','true');document.body.append(bar);setTimeout(()=>{bar?.remove();bar=null;},4000);}document.addEventListener('click',event=>{const a=event.target.closest('a[href]');if(!a||event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||a.target||a.hasAttribute('download'))return;try{const target=new URL(a.href,location.href);if(target.origin===location.origin&&(target.pathname!==location.pathname||target.search!==location.search))progress();}catch{} });document.addEventListener('submit',event=>{if(!event.defaultPrevented)progress();});window.addEventListener('pageshow',()=>{bar?.remove();bar=null;});})();

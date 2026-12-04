@@ -31,7 +31,7 @@ if not DEBUG and (not ALLOWED_HOSTS or '*' in ALLOWED_HOSTS):
 CSRF_TRUSTED_ORIGINS = env.list('DJANGO_CSRF_TRUSTED_ORIGINS', default=[])
 if ON_VERCEL:
     CSRF_TRUSTED_ORIGINS = list(dict.fromkeys(CSRF_TRUSTED_ORIGINS + ['https://' + host for host in ALLOWED_HOSTS if not host.startswith('.') and host != '*']))
-WEARLY_DEMO_ENABLED = DEBUG and env.bool('WEARLY_DEMO_ENABLED', default=True)
+WEARLY_DEMO_ENABLED = False
 INSTALLED_APPS = [
     'django.contrib.admin', 'django.contrib.auth', 'django.contrib.contenttypes',
     'django.contrib.sessions', 'django.contrib.messages', 'django.contrib.staticfiles',
@@ -64,6 +64,8 @@ if ON_VERCEL and not env('DATABASE_URL', default=''):
 DATABASES = {'default': env.db('DATABASE_URL') if env('DATABASE_URL', default='') else {
     'ENGINE': 'django.db.backends.sqlite3', 'NAME': BASE_DIR / 'db.sqlite3',
 }}
+if not DATABASES['default'].get('ENGINE'):
+    raise ImproperlyConfigured('DATABASE_URL must be a valid PostgreSQL connection URL.')
 if DATABASES['default']['ENGINE'].endswith('sqlite3'):
     DATABASES['default']['OPTIONS'] = {'timeout': 20}
 else:
@@ -112,10 +114,12 @@ AUTHENTICATION_BACKENDS = [
     'django.contrib.auth.backends.ModelBackend',
     'allauth.account.auth_backends.AuthenticationBackend',
 ]
-ACCOUNT_LOGIN_METHODS = {'email'}
-ACCOUNT_SIGNUP_FIELDS = ['email*', 'password1*', 'password2*']
-ACCOUNT_EMAIL_VERIFICATION = 'mandatory'
+ACCOUNT_LOGIN_METHODS = {'username', 'email'}
+ACCOUNT_SIGNUP_FIELDS = ['username*', 'email', 'password1*', 'password2*']
+ACCOUNT_EMAIL_VERIFICATION = 'optional'
 ACCOUNT_UNIQUE_EMAIL = True
+ACCOUNT_EMAIL_NOTIFICATIONS = False
+SOCIALACCOUNT_EMAIL_VERIFICATION = 'none'
 SOCIALACCOUNT_LOGIN_ON_GET = False
 SOCIALACCOUNT_EMAIL_AUTHENTICATION = False
 SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = False
@@ -137,6 +141,8 @@ if all((apple_id, apple_team, apple_key, apple_certificate)):
         'key': apple_team, 'settings': {'certificate_key': apple_certificate}}]}
 PASSWORD_RESET_TIMEOUT = 3600
 WEARLY_RESET_EMAIL_READY = (DEBUG or bool(EMAIL_HOST_USER and EMAIL_HOST_PASSWORD and EMAIL_HOST != 'localhost'))
-if ON_VERCEL and EMAIL_BACKEND != 'django.core.mail.backends.smtp.EmailBackend':
-    raise ImproperlyConfigured('Use SMTP email delivery in production.')
+ACCOUNT_ADAPTER = 'config.social_adapter.WearlyAccountAdapter'
+WEARLY_GOOGLE_ENABLED = env.bool('WEARLY_GOOGLE_ENABLED', default=False)
 SOCIALACCOUNT_ADAPTER = 'config.social_adapter.WearlySocialAdapter'
+
+WHITENOISE_MAX_AGE = 86400 if not DEBUG else 0

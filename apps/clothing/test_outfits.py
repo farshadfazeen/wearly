@@ -1,3 +1,4 @@
+from django.contrib.auth import get_user_model
 from django.test import override_settings
 from datetime import timedelta
 from unittest.mock import patch
@@ -14,8 +15,9 @@ from .wardrobe_views import today
 @override_settings(WEARLY_DEMO_ENABLED=False)
 class OutfitTests(TestCase):
     def setUp(self):
-        self.assertEqual(self.client.post(reverse('start_guest')).status_code, 302)
-        self.key = self.client.session[GUEST_KEY]
+        user = get_user_model().objects.create_user(username='test_owner', password='Test-only-Password!47')
+        self.client.force_login(user)
+        self.key = f'user:{user.pk}'
         self.top = self.item('White shirt', 'Tops', 'Shirt', 'White')
         self.bottom = self.item('Blue jeans', 'Bottoms', 'Jeans', 'Blue')
         self.shoes = self.item('White sneakers', 'Footwear', 'Sneakers', 'White')

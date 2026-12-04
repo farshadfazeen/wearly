@@ -7,10 +7,11 @@ from apps.clothing import views as clothing_views, wardrobe_views, outfit_views,
 
 from . import pwa
 from .guest_access import start_guest, delete_account
-from .views import authentication_view, onboarding_view, splash_view, start_view, logout_view
+from .views import authentication_view, onboarding_view, splash_view, start_view, logout_view, character_setup
 
 urlpatterns = [
     path("", include("config.legal_urls")),
+    path("character-setup/", character_setup, name="character_setup"),
     path("guest/", start_guest, name="start_guest"),
     path("profile/delete-account/", delete_account, name="delete_account"),
     path("manifest.webmanifest", pwa.manifest, name="manifest"),

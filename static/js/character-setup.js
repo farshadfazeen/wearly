@@ -1,0 +1,6 @@
+"use strict";
+const form=document.getElementById('setup-form');
+const avatar=document.querySelector('.setup-preview .character-art');
+const colors={skin:JSON.parse(document.getElementById('setup-skins').textContent),hair_color:JSON.parse(document.getElementById('setup-hair').textContent),eyes:JSON.parse(document.getElementById('setup-eyes').textContent)};
+form.addEventListener('change',()=>{const values=new FormData(form);for(const [field,prop] of [['skin','--skin'],['hair_color','--hair'],['eyes','--eyes']])avatar.style.setProperty(prop,colors[field][values.get(field)]);for(const [field,prop] of [['face','face'],['hair_style','hair'],['beard','beard'],['glasses','glasses'],['eye_shape','eyeShape'],['mouth','mouth'],['headphones','headphones']])avatar.dataset[prop]=values.get(field);});
+document.getElementById('copy-recovery')?.addEventListener('click',async event=>{try{await navigator.clipboard.writeText(document.getElementById('recovery-code').textContent);event.target.textContent='Copied';}catch{event.target.textContent='Select and copy the code above';}});

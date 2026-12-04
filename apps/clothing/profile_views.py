@@ -62,7 +62,7 @@ def profile_view(request):
         'collections': collections, 'outfits': outfits, 'choices': CHOICES, 'skins': SKINS, 'hair_colors': HAIR,
         'eye_colors': EYES, 'currencies': CURRENCIES, 'is_guest': guest_signed_in(request),
         'google_connected': bool(google), 'google_email': google_email,
-        'google_available': bool(settings.SOCIALACCOUNT_PROVIDERS.get('google'))})
+        'google_available': bool(settings.WEARLY_GOOGLE_ENABLED and settings.SOCIALACCOUNT_PROVIDERS.get('google'))})
     if not key:
         response.set_cookie(COOKIE, signing.dumps(secrets.token_urlsafe(32), salt=SALT), max_age=31536000,
                             httponly=True, secure=request.is_secure(), samesite='Lax')
