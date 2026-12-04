@@ -53,9 +53,11 @@ def options(queryset, field):
     return list(queryset.exclude(**{field: ''}).order_by(field).values_list(field, flat=True).distinct())
 
 
-@require_GET
+@require_http_methods(["GET", "POST"])
 @ensure_csrf_cookie
 def wardrobe_view(request):
+    if request.method == "POST":
+        return collection_view(request)
     base = owned(request)
     params = request.GET
     q = params.get('q', '').strip()[:150]

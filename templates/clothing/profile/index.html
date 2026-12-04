@@ -11,11 +11,11 @@
 
 
 
-    <link rel="stylesheet" href="{% static 'css/wearly-profile-v5.css' %}?v=5">
-    <script src="{% static 'js/wearly-dialogs-v5.js' %}?v=5" defer></script>
-    <script src="{% static 'js/wearly-profile-v5.js' %}?v=5" defer></script>
+    <link rel="stylesheet" href="{% static 'css/wearly-profile-v6.css' %}?v=6">
+    <script src="{% static 'js/wearly-dialogs-v6.js' %}?v=6" defer></script>
+    <script src="{% static 'js/wearly-profile-v6.js' %}?v=6" defer></script>
     {% include "shared/mobile_head.html" %}</head>
-<body>
+<body>{{ profile.studio_state|json_script:"wearly-studio-state" }}
     {% include 'clothing/icons.html' %}
     <svg class="icon-library" width="0" height="0" aria-hidden="true"><defs>
         <symbol id="p-settings" viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2 2m8.8 8.8 2 2m0-12.8-2 2m-8.8 8.8-2 2"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
@@ -28,7 +28,7 @@
         {% if messages %}<div class="profile-messages" role="status">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
         <div class="profile-layout">
             <section class="profile-identity">
-                <div class="character-wrap wearly-v4-card" data-studio-url="{% static 'wearly-studio-v5/index.html' %}">
+                <div class="character-wrap wearly-v4-card" data-studio-url="{% static 'wearly-studio-v6/index.html' %}">
                     <div class="character-stage" aria-label="Your character"><p class="wearly-card-status" role="status">Loading character…</p></div>
                     <div class="wearly-card-left">
                         <button type="button" class="face-thumb" {% if is_guest or not request.user.is_authenticated %}disabled aria-label="Profile photo"{% else %}aria-label="Edit profile photo or portrait pose"{% endif %}><img alt="" hidden><span class="wearly-photo-initial">{% if is_guest %}G{% else %}{{ profile.display_name|default:'W'|first|upper }}{% endif %}</span>{% if not is_guest and request.user.is_authenticated %}<span class="wearly-photo-badge" aria-hidden="true">+</span>{% endif %}</button>
@@ -37,7 +37,7 @@
                     </div>
                     {% if not is_guest %}<button type="button" class="wearly-character-hit" data-wearly-edit aria-label="Edit character"></button><button type="button" class="character-edit" data-wearly-edit aria-label="Customize character"><svg><use href="#i-edit"/></svg></button>{% endif %}
                 </div>
-                {% if not is_guest %}<div class="wearly-about"><h3>About</h3><p>{{ profile.bio|default:'Add a little about yourself.' }}</p><button type="button" data-open="details-editor" aria-label="Edit profile details">Edit</button></div>{% endif %}
+                {% if not is_guest %}<div class="wearly-about"><h3>About</h3><p>{{ profile.bio|default:'Add a little about yourself.' }}</p><button type="button" class="wearly-about-edit" data-open="details-editor" aria-label="Edit profile details"><svg><use href="#i-edit"/></svg></button></div>{% endif %}
                 {% if is_guest %}<a class="profile-secondary full guest-convert" href="{% url 'register' %}">Create account</a>{% endif %}
             </section>
             <section class="profile-content" id="wearly-profile-sections">
@@ -61,7 +61,7 @@
                 {% else %}
                     <div class="section-heading"><h2>Settings</h2></div>
                     <div class="settings-card"><h3>Personal preferences</h3>{% if not is_guest %}<form method="post" action="{% url 'profile_action' %}">{% csrf_token %}<input type="hidden" name="action" value="settings"><label class="profile-field">Preferred display currency<select name="currency">{% for value in currencies %}<option value="{{ value }}" {% if profile.currency == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></label><p class="setting-note">Your wardrobe value is displayed by original currency, without conversion.</p><button class="profile-primary full">Save preferences</button></form>{% else %}<p class="setting-note">Create an account to save preferences.</p>{% endif %}{% for total in totals %}<div class="currency-row"><span>{{ total.currency }}</span><strong>{{ total.total|floatformat:2 }}</strong></div>{% endfor %}</div>
-                    {% if not is_guest %}<div class="settings-card"><h3>Character</h3><button type="button" class="settings-row" data-wearly-edit>Customize appearance <span>›</span></button><form method="post" action="{% url 'profile_action' %}" data-confirm="Reset your character appearance?"><input type="hidden" name="action" value="reset_avatar">{% csrf_token %}<button class="settings-row">Reset character <span>›</span></button></form></div>{% endif %}
+                    {% if not is_guest %}<div class="settings-card"><h3>Character</h3><p class="wearly-character-note">Character styles and poses are saved to your Wearly account. Uploaded profile and background photos stay on this device. Sign in to access your saved character on another device.</p><button type="button" class="settings-row" data-wearly-edit>Customize appearance <span>›</span></button><form method="post" action="{% url 'profile_action' %}" data-confirm="Reset your character appearance?"><input type="hidden" name="action" value="reset_avatar">{% csrf_token %}<button class="settings-row">Reset character <span>›</span></button></form></div>{% endif %}
                     <div class="settings-card"><h3>Account</h3>{% if is_guest %}<p class="setting-note">You are exploring Wearly as a guest. Create a free Wearly account to save clothing, outfits and profile settings.</p><a class="profile-primary full guest-convert" href="{% url 'login' %}">Sign in</a><a class="profile-secondary full guest-convert" href="{% url 'register' %}">Create account</a>{% elif request.user.is_authenticated %}<div class="account-status-card"><span class="account-mark">{% if google_connected %}G{% else %}W{% endif %}</span><div class="account-status-copy"><strong>{% if google_connected %}Google connected{% else %}Wearly account{% endif %}</strong><small>{% if google_connected %}{{ google_email }}{% else %}{{ request.user.get_username }}{% endif %}</small></div></div>{% if google_available and not google_connected %}<form method="post" action="{% provider_login_url 'google' process='connect' %}">{% csrf_token %}<button class="settings-row">Connect Google account <span>›</span></button></form>{% endif %}{% if google_available %}<a class="settings-row" href="{% url 'socialaccount_connections' %}">Manage connected accounts <span>›</span></a>{% endif %}{% if request.user.has_usable_password %}<a class="settings-row" href="{% url 'reset_password' %}">Change password <span>›</span></a>{% else %}<a class="settings-row" href="{% url 'reset_password' %}">Recover with a verified credential <span>›</span></a>{% endif %}<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="settings-row">Log out <span>›</span></button></form>{% else %}<p class="setting-note">Local development demo.</p><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="settings-row">Log out</button></form>{% endif %}</div>
                     <div class="settings-card"><h3>Privacy &amp; data</h3>{% if not is_guest %}<a class="settings-row" href="{% url 'profile_export' %}">Export wardrobe records <span>›</span></a><p class="setting-note">Export includes clothing details, outfits, collections and calendar records, without photos.</p>{% endif %}<a class="settings-row" href="{% url 'wearly_privacy' %}">Privacy policy <span>›</span></a><a class="settings-row" href="{% url 'wearly_terms' %}">Terms of service <span>›</span></a>{% if request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser %}<a class="settings-row account-danger" href="{% url 'delete_account' %}">Delete account <span>›</span></a>{% endif %}</div>
                 {% endif %}

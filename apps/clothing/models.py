@@ -87,6 +87,7 @@ class PersonalProfile(models.Model):
     display_name = models.CharField(max_length=60, blank=True)
     username = models.CharField(max_length=30, blank=True)
     bio = models.CharField(max_length=180, blank=True)
+    studio_state = models.JSONField(default=dict, blank=True)
     skin = models.CharField(max_length=20, default='warm')
     hair_color = models.CharField(max_length=20, default='black')
     hair_style = models.CharField(max_length=20, default='waves')

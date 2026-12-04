@@ -9,7 +9,7 @@ from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.csrf import ensure_csrf_cookie
-from django.views.decorators.http import require_GET, require_POST
+from django.views.decorators.http import require_GET, require_POST, require_http_methods
 
 from django.conf import settings
 from allauth.socialaccount.models import SocialAccount
@@ -40,9 +40,18 @@ def destination(tab='pieces'):
     return redirect(reverse('profile') + '?tab=' + tab)
 
 
-@require_GET
+@require_http_methods(["GET", "POST"])
 @ensure_csrf_cookie
 def profile_view(request):
+    if request.method == "POST":
+        action = request.POST.get("action")
+        if action in ("studio_save", "studio_portrait"):
+            from .studio import studio_action
+            return studio_action(request)
+        if action in ("create", "rename", "delete"):
+            from .wardrobe_views import collection_view
+            return collection_view(request)
+        return profile_action(request)
     key = owner_key(request)
     tab = request.GET.get('tab', 'pieces')
     tab = tab if tab in TABS else 'pieces'
@@ -116,7 +125,7 @@ def profile_action(request):
         return destination('settings')
     elif action == 'reset_avatar':
         defaults = PersonalProfile()
-        PersonalProfile.objects.update_or_create(owner_key=key, defaults={field: getattr(defaults, field) for field in CHOICES})
+        PersonalProfile.objects.update_or_create(owner_key=key, defaults={**{field: getattr(defaults, field) for field in CHOICES}, 'studio_state': {}})
         return destination('settings')
     else:
         return JsonResponse({'error': 'Unknown action.'}, status=400)
