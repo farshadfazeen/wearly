@@ -94,8 +94,12 @@ EMAIL_USE_TLS = env.bool('EMAIL_USE_TLS', default=True)
 DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default='Wearly <noreply@example.com>')
 EMAIL_TIMEOUT = 15
 
-ALLOWED_HOSTS += ["wearly-bice-mu.vercel.app"]
+ALLOWED_HOSTS += [
+    "wearly-v1.vercel.app",
+    "wearly-app.vercel.app",
+]
 
 CSRF_TRUSTED_ORIGINS += [
-    "https://wearly-bice-mu.vercel.app",
+    "https://wearly-v1.vercel.app",
+    "https://wearly-app.vercel.app",
 ]
