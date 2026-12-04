@@ -115,4 +115,4 @@ def profile_export(request):
 
 @require_GET
 def today_character(request):
-    return private(render(request, 'clothing/profile/character_fragment.html'(owner_key(request))))
+    return private(render(request, 'clothing/profile/character_fragment.html', character_context(owner_key(request))))
