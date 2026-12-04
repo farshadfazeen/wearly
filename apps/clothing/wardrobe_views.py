@@ -203,7 +203,7 @@ def action_view(request, item_id):
 
 @require_POST
 @transaction.atomic
-def collection_view(request):
+def _collection_mutation(request):
     key = owner_key(request)
     if not key:
         return JsonResponse({'error': 'Add your first clothing item to get started.'}, status=403)
@@ -230,3 +230,25 @@ def collection_view(request):
         group.name = name
         group.save(update_fields=['name'])
     return JsonResponse({'id': group.pk, 'name': group.name})
+
+
+# wearly-native-collection-create
+@require_POST
+def collection_view(request):
+    if request.POST.get('collection_form') != 'native' or request.POST.get('action') != 'create':
+        return _collection_mutation(request)
+
+    import json
+    from django.contrib import messages
+    from django.urls import reverse
+
+    result = _collection_mutation(request)
+    data = json.loads(result.content)
+    if result.status_code == 200 and data.get('id'):
+        messages.success(request, 'Collection created successfully.')
+    else:
+        messages.error(request, data.get('error', 'Could not create collection.'))
+    route = request.resolver_match.url_name
+    if route == 'profile':
+        return redirect(reverse('profile') + '?tab=collections')
+    return redirect(reverse('wardrobe') + '?show_collections=1')

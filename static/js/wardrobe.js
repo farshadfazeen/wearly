@@ -151,3 +151,10 @@ if (editCategory && editType && catalogNode) {
 
 try { layout(localStorage.getItem('wearly-wardrobe-layout') || 'grid'); } catch (_) { layout('grid'); }
 restorePage();
+if (new URLSearchParams(location.search).get('show_collections') === '1') {
+    const collectionDialog = document.getElementById('collection-dialog');
+    if (collectionDialog && !collectionDialog.open) collectionDialog.showModal();
+    const cleanURL = new URL(location.href);
+    cleanURL.searchParams.delete('show_collections');
+    history.replaceState(history.state, '', cleanURL);
+}
